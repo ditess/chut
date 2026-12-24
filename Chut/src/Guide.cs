@@ -1,0 +1,342 @@
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+
+namespace Chut
+{
+    /// <summary>Le guide de réglage de Discord : quatre étapes qui s'ouvrent l'une après l'autre.</summary>
+    class Guide : FenetreNue
+    {
+        const int DureeTest = 5, FrappesMax = 120;
+        const double Contenu = 398;
+        const string PageRaccourcis = "discord://-/settings/keybinds";
+
+        readonly Moteur moteur;
+        readonly Action fini;
+        readonly Etape[] etapes = new Etape[4];
+        readonly Compteur compteur = new Compteur(74);
+        readonly TranslateTransform glisseCompteur = new TranslateTransform();
+        // À l'étape 3, Chut tape la touche en boucle : Discord l'attrape dès que son enregistrement démarre.
+        readonly DispatcherTimer frappe = Minuteur(1000), decompte = Minuteur(1000), veille = Minuteur(300);
+        int actuelle = -1, reste, frappes;
+        Pilule boutonTest;
+        TextBlock direct;
+
+        /// <param name="fini">Appelé quand Discord s'est vraiment coupé.</param>
+        public Guide(Moteur moteur, Action fini)
+        {
+            this.moteur = moteur;
+            this.fini = fini;
+            Width = 462;
+            SizeToContent = SizeToContent.Height;
+            Topmost = true; // reste visible pendant que tu cliques dans Discord
+            WindowStartupLocation = WindowStartupLocation.Manual;
+
+            var pile = new StackPanel();
+            var barre = new Grid { Height = 78, Margin = new Thickness(24, 0, 18, 0) };
+            barre.Children.Add(Enseigne());
+            var fermer = Rond("M0,0 L10,10 M10,0 L0,10", 34, Colors.Transparent, Encre.Papier, "Fermer le guide", Close);
+            fermer.HorizontalAlignment = HorizontalAlignment.Right;
+            barre.Children.Add(fermer);
+            pile.Children.Add(barre);
+
+            var liste = new StackPanel();
+            string[] noms = { "Ajoute", "Choisis", "Enregistre", "Teste" };
+            for (int i = 0; i < 4; i++) liste.Children.Add(etapes[i] = new Etape(noms[i], i < 3, Aller, i));
+            var dessus = new Grid();
+            dessus.Children.Add(liste);
+            compteur.HorizontalAlignment = HorizontalAlignment.Right;
+            compteur.VerticalAlignment = VerticalAlignment.Top;
+            compteur.Margin = new Thickness(0, 6, 20, 0);
+            compteur.RenderTransform = glisseCompteur;
+            dessus.Children.Add(compteur);
+            pile.Children.Add(new Border { Margin = new Thickness(12, 0, 12, 14), BorderBrush = Encre.Pinceau(Encre.Filet), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(26), Child = dessus });
+            Content = pile;
+
+            frappe.Tick += delegate { Frapper(); };
+            decompte.Tick += delegate { if (--reste > 0) boutonTest.Content = "Regarde Discord… " + reste; else Conclure(); };
+            veille.Tick += delegate { MontrerVocal(); };
+            Closed += delegate { Arreter(); };
+            // En bas à gauche : c'est là que la fenêtre cache le moins les boutons de Discord.
+            SizeChanged += delegate { Left = SystemParameters.WorkArea.Left + 12; Top = Math.Max(SystemParameters.WorkArea.Top, SystemParameters.WorkArea.Bottom - ActualHeight - 12); };
+            Loaded += delegate { if (actuelle < 0) Aller(0); };
+        }
+
+        static DispatcherTimer Minuteur(int ms) { return new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) }; }
+
+        void Arreter()
+        {
+            frappe.Stop();
+            decompte.Stop();
+            veille.Stop();
+        }
+
+        public void Aller(int n)
+        {
+            Arreter();
+            FrameworkElement contenu = n == 0 ? Ajouter() : n == 1 ? Choisir() : n == 2 ? Enregistrer() : Tester(false);
+            if (n == 3) MontrerVocal();
+            Ouvrir(n, contenu);
+            if (n == 2) { frappes = 0; frappe.Start(); }
+            if (n == 3) veille.Start();
+        }
+
+        void Ouvrir(int n, FrameworkElement contenu)
+        {
+            for (int i = 0; i < 4; i++) if (i == n) etapes[i].Ouvrir(contenu); else etapes[i].Fermer();
+            compteur.Valeur = n + 1;
+            Allure.Animer(glisseCompteur, TranslateTransform.YProperty, n * Etape.Hauteur, 460, 0, Allure.Pose);
+            actuelle = n;
+        }
+
+        // ---- Les quatre étapes ----
+
+        FrameworkElement Ajouter()
+        {
+            return Pile(
+                Allure.Texte("Ouvre Discord avec le bouton bleu : tu arrives direct sur la bonne page. Là, clique sur le bouton entouré.", 15.5, Encre.Gris),
+                new Croquis(Dessin.Ajouter, 98, 1, moteur.Touche.Nom, "Dans Discord, le bouton Ajouter un raccourci clavier"),
+                Bouton("Ouvrir Discord", true, OuvrirDiscord), Bouton("C'est fait", false, delegate { Aller(1); }),
+                Lien("Mon raccourci est déjà réglé, passer au test", delegate { Aller(3); }));
+        }
+
+        FrameworkElement Choisir()
+        {
+            return Pile(
+                Allure.Texte("Une ligne « Non assigné » apparaît en bas de ta liste. Ouvre-la et choisis « Appuyer-pour-rendre-muet ».", 15.5, Encre.Gris),
+                new Croquis(Dessin.Choisir, 232, 1, moteur.Touche.Nom, "Dans la liste des actions, Appuyer-pour-rendre-muet"),
+                Bouton("C'est fait", true, delegate { Aller(2); }));
+        }
+
+        FrameworkElement Enregistrer()
+        {
+            string touche = moteur.Touche.Nom, autre = AutreTouche().Nom;
+            return Pile(
+                Allure.Texte("Sur cette ligne, clique sur le bouton entouré, puis ne touche à rien. Il s'appelle « Modifier » si une touche y est déjà.", 15.5, Encre.Gris),
+                new Croquis(Dessin.Enregistrer, 90, 3, touche, "Le bouton Enregistrer le raccourci, puis " + touche + " qui s'écrit tout seul"),
+                Fort(touche + " s'écrit tout seul en une seconde : Chut tape la touche pour toi."),
+                Bouton(touche + " est écrit", true, delegate { Aller(3); }),
+                Lien("Utiliser " + autre + " à la place" + (autre == "F12" ? "" : ", elle ne gêne aucune appli"), delegate { ChangerTouche(); Aller(2); }));
+        }
+
+        FrameworkElement Tester(bool echec)
+        {
+            direct = Fort("");
+            direct.MinHeight = 48; // une ou deux lignes selon l'état : la suite ne bouge pas
+            boutonTest = Bouton(echec ? "Refaire le test" : "Lancer le test", true, LancerTest);
+            if (echec)
+            {
+                veille.Start();
+                return Pile(
+                    Fort("Discord ne s'est pas coupé. Vérifie ces 3 points."),
+                    Point("Ses paramètres sont fermés. Ouverts sur la page des raccourcis, ils les bloquent tous."),
+                    Point("La ligne « Appuyer-pour-rendre-muet » affiche exactement " + moteur.Touche.Nom + ", et elle est activée."),
+                    Point("Dans Voix et vidéo, tu es en « Détection de la voix », pas en « Appuyer pour parler »."),
+                    direct, boutonTest, Bouton("Recommencer", false, delegate { Aller(0); }),
+                    Journal.Chemin == null ? null : Lien("Ouvrir le journal de Chut", delegate { Ouvrir(Journal.Chemin); }));
+            }
+            return Pile(
+                Allure.Texte("Ferme les paramètres de Discord, puis va dans un salon vocal, micro ouvert. Pendant le test, son micro doit devenir rouge.", 15.5, Encre.Gris),
+                new Croquis(Dessin.MicroCoupe, 122, 1, moteur.Touche.Nom, "En bas à gauche de Discord, l'icône du micro est rouge et barrée"),
+                direct, boutonTest);
+        }
+
+        FrameworkElement Demander()
+        {
+            return Pile(
+                Fort("Le micro de Discord est devenu rouge pendant " + DureeTest + " secondes ?"),
+                new Croquis(Dessin.MicroCoupe, 122, 1, moteur.Touche.Nom, "En bas à gauche de Discord, l'icône du micro est rouge et barrée"),
+                Bouton("Oui, il s'est coupé", true, Reussir), Bouton("Non, rien", false, Echouer));
+        }
+
+        // ---- Actions ----
+
+        void OuvrirDiscord()
+        {
+            if (!Ouvrir(PageRaccourcis)) MessageBox.Show(this, "Discord ne s'est pas ouvert tout seul. Ouvre-le, puis va dans Paramètres > Système > Raccourcis clavier personnalisés.", "Chut");
+        }
+
+        static bool Ouvrir(string cible)
+        {
+            try { using (Process.Start(cible)) return true; }
+            catch (Win32Exception) { return false; }
+            catch (FileNotFoundException) { return false; }
+        }
+
+        void Frapper()
+        {
+            // Guide oublié sur cette étape : on arrête de taper, sinon Discord couperait par à-coups.
+            if (++frappes > FrappesMax) { Aller(1); return; }
+            moteur.Frapper();
+        }
+
+        void LancerTest()
+        {
+            // Déjà muet à la main : le test dirait « coupé » sans rien prouver.
+            if (decompte.IsEnabled || moteur.BoutonMuet == true) return;
+            veille.Stop(); // pendant le test, l'état de Discord n'apprend plus rien
+            reste = DureeTest;
+            boutonTest.Content = "Regarde Discord… " + reste;
+            moteur.CouperPendant(DureeTest * 1000);
+            decompte.Start();
+        }
+
+        // Discord montre lui-même s'il s'est coupé. On ne demande que si son bouton est introuvable ou caché.
+        void Conclure()
+        {
+            Arreter();
+            if (moteur.Constat == Constat.Coupe) Reussir();
+            else if (moteur.Constat == Constat.PasCoupe) Echouer();
+            else Ouvrir(3, Demander());
+        }
+
+        void Reussir()
+        {
+            Reglages.DiscordRegle = true;
+            fini();
+            Close();
+        }
+
+        void Echouer()
+        {
+            var contenu = Tester(true);
+            MontrerVocal();
+            Ouvrir(3, contenu);
+        }
+
+        Touche AutreTouche() { return moteur.Touche == Touche.F24 ? Touche.F12 : Touche.F24; }
+
+        void ChangerTouche()
+        {
+            moteur.Touche = AutreTouche();
+            Reglages.Touche = moteur.Touche;
+            Reglages.DiscordRegle = false; // Discord attend encore l'ancienne touche
+        }
+
+        void MontrerVocal()
+        {
+            moteur.RegarderBouton();
+            bool vocal = moteur.DiscordEnVocal, muet = moteur.BoutonMuet == true;
+            direct.Text = Allure.Insecable(!vocal ? "Discord n'utilise pas ton micro : rejoins un salon vocal." : muet ? "Ton micro est déjà coupé dans Discord : rouvre-le." : "Discord utilise ton micro : tu peux tester.");
+            direct.Foreground = Encre.Pinceau(vocal && !muet ? Encre.Vert : Encre.Jaune);
+        }
+
+        // ---- Mise en page ----
+
+        static StackPanel Pile(params FrameworkElement[] elements)
+        {
+            var p = new StackPanel { Width = Contenu, Margin = new Thickness(0, 2, 0, 20) };
+            foreach (var e in elements) if (e != null) { if (e.Margin == new Thickness(0)) e.Margin = new Thickness(0, 0, 0, 14); p.Children.Add(e); }
+            // Le texte de la première ligne ne doit pas passer sous le grand numéro.
+            var premier = (FrameworkElement)p.Children[0];
+            premier.HorizontalAlignment = HorizontalAlignment.Left;
+            premier.Width = Contenu - 104;
+            premier.MinHeight = 64;
+            return p;
+        }
+
+        static TextBlock Fort(string texte)
+        {
+            var t = Allure.Texte(texte, 15.5, Encre.Papier);
+            t.FontWeight = FontWeights.Medium;
+            return t;
+        }
+
+        static FrameworkElement Point(string texte)
+        {
+            var g = new DockPanel { Margin = new Thickness(0, 0, 0, 9) };
+            var rond = new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(3.5), Background = Encre.Pinceau(Encre.Jaune), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 11, 0) };
+            DockPanel.SetDock(rond, Dock.Left);
+            g.Children.Add(rond);
+            g.Children.Add(Allure.Texte(texte, 14.5, Encre.Gris));
+            return g;
+        }
+
+        static Pilule Bouton(string texte, bool principal, Action action)
+        {
+            var p = new Pilule(texte, 48) { Margin = new Thickness(0, 0, 0, 8), IsDefault = principal };
+            if (principal) p.Pleine(Encre.Bleu);
+            p.Click += delegate { action(); };
+            return p;
+        }
+
+        static FrameworkElement Lien(string texte, Action action)
+        {
+            var l = new Hyperlink(new Run(texte)) { Foreground = Encre.Pinceau(Encre.Gris), TextDecorations = null };
+            l.MouseEnter += delegate { l.Foreground = Brushes.White; };
+            l.MouseLeave += delegate { l.Foreground = Encre.Pinceau(Encre.Gris); };
+            l.Click += delegate { action(); };
+            return new TextBlock(l) { FontSize = 13.5, Margin = new Thickness(0, 5, 0, 2), HorizontalAlignment = HorizontalAlignment.Center };
+        }
+    }
+
+    /// <summary>Une étape : son nom en grand, et son contenu qui se déplie dessous.</summary>
+    class Etape : StackPanel
+    {
+        public const double Hauteur = 62;
+
+        readonly Border corps = new Border { ClipToBounds = true, Height = 0 };
+
+        public Etape(string nom, bool filet, Action<int> aller, int rang)
+        {
+            var titre = new Pilule("", Hauteur) { HorizontalContentAlignment = HorizontalAlignment.Left };
+            var texte = new TextBlock { Text = nom.ToUpper(), FontSize = 33, FontWeight = FontWeights.Medium, Margin = new Thickness(20, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
+            // Toute la ligne se clique, mais seul le nom se voit.
+            var ligne = new Grid { Height = Hauteur, Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
+            ligne.Children.Add(texte);
+            ligne.MouseLeftButtonDown += delegate(object s, System.Windows.Input.MouseButtonEventArgs e) { e.Handled = true; if (corps.Child == null) aller(rang); };
+            Children.Add(ligne);
+            Children.Add(corps);
+            if (filet) Children.Add(new Border { Height = 1.2, Background = Encre.Pinceau(Encre.Filet) });
+        }
+
+        public void Ouvrir(FrameworkElement contenu)
+        {
+            bool dejaOuvert = corps.Child != null;
+            corps.Child = contenu;
+            contenu.Measure(new Size(440, double.PositiveInfinity));
+            Deplier(contenu.DesiredSize.Height);
+            if (Allure.Anime && !dejaOuvert) contenu.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320)) { BeginTime = TimeSpan.FromMilliseconds(110) });
+        }
+
+        public void Fermer()
+        {
+            if (corps.Child == null) return;
+            var ancien = corps.Child;
+            Deplier(0);
+            ancien.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(Allure.Anime ? 140 : 0)));
+            corps.Child = null;
+        }
+
+        void Deplier(double hauteur) { Allure.Animer(corps, HeightProperty, hauteur, 420, 0, new CubicEase { EasingMode = EasingMode.EaseOut }); }
+    }
+
+    /// <summary>Un croquis de Discord sur une carte à points, animé s'il a plusieurs temps.</summary>
+    class Croquis : Border
+    {
+        const double Largeur = 398;
+
+        public Croquis(Dessin.Trace trace, int hauteur, int temps, string touche, string description)
+        {
+            var images = new ImageSource[temps];
+            for (int i = 0; i < temps; i++) images[i] = Allure.Image(Dessin.Croquis(trace, hauteur, touche, i, 2));
+            var image = new Image { Source = images[0], Width = Largeur, Height = hauteur * Largeur / Dessin.LargeurCroquis };
+            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+            System.Windows.Automation.AutomationProperties.SetName(image, description);
+            Child = image;
+            if (temps < 2) return;
+            int temp = 0;
+            var animation = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1300) };
+            animation.Tick += delegate { image.Source = images[temp = (temp + 1) % temps]; };
+            Loaded += delegate { animation.Start(); };
+            Unloaded += delegate { animation.Stop(); };
+        }
+    }
+}

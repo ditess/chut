@@ -1,0 +1,5 @@
+4.1.0
+Discord ne passe plus devant ta fenêtre quand tu dictes.
+Au choix : couper ton micro, ou ton micro et ton casque.
+Page Applis : on peut de nouveau revenir en Automatique.
+Chut se met à jour tout seul.

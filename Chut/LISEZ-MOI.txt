@@ -1,0 +1,79 @@
+﻿CHUT 4
+Coupe ton micro Discord tout seul pendant que tu dictes dans une autre appli, puis le rouvre.
+Claude, ChatGPT, la saisie vocale de Windows, un site dans ton navigateur : tout ce qui ouvre le micro.
+
+INSTALLER (Windows 10 ou 11)
+1. Extrais tout le zip dans un dossier.
+2. Double-clique sur Installer.cmd.
+   Si Windows affiche un avertissement : Informations complémentaires > Exécuter quand même.
+3. Le guide s'ouvre en bas à gauche : quatre étapes, un clic à la fois.
+Les mises à jour se font toutes seules ensuite (voir plus bas).
+
+ENSUITE
+Rien à faire. Dicte comme d'habitude.
+Une pastille en haut de l'écran te dit quand Discord est coupé, par quelle appli, puis quand il est rouvert.
+Près de l'horloge, la petite bulle est lavande quand tout va bien, magenta quand Discord est coupé, jaune
+quand il faut vérifier quelque chose. Double-clique dessus pour ouvrir la fenêtre de Chut.
+Dans la fenêtre, le ruban c'est ta voix : il ondule quand Discord t'entend, il s'éteint quand il est coupé.
+La règle en bas montre tes dictées de la dernière heure ; elles ne sont écrites nulle part.
+
+MICRO, OU MICRO ET CASQUE
+En bas à droite de la fenêtre de Chut, choisis ce qui se coupe quand tu dictes :
+- Micro : on ne t'entend plus, mais toi tu entends toujours Discord.
+- Micro et casque : tu n'entends plus Discord non plus. Chut coupe son son dans Windows, et le remet à la fin.
+  Tes amis voient ton micro coupé, mais pas l'icône du casque barré.
+
+Tu ne vois pas la bulle ? Windows 11 la range souvent sous la flèche ^. Si elle n'y est pas non plus,
+Chut est fermé : cherche « Chut » dans le menu Démarrer.
+
+QUELLES APPLIS COUPENT DISCORD ?
+- Toutes celles qui ouvrent le micro, sauf celles qui le gardent ouvert en continu : les jeux, les
+  enregistreurs (OBS, Medal, Streamlabs…), les pilotes audio et les applis d'appel (Zoom, Teams…).
+- À part Claude, une appli qui garde le micro plus de 5 minutes d'affilée ne coupe plus Discord : Chut le
+  rouvre et te le dit. Navigateurs et applis de dictée connues : jusqu'à ce qu'elles rendent le micro.
+  Les autres : jusqu'au prochain lancement de Chut.
+- Tu n'es pas d'accord ? Ouvre Chut, bouton Applis, puis choisis pour chaque appli :
+  Automatique, Toujours (sans limite de temps) ou Jamais. Une appli y apparaît dès qu'elle a utilisé le micro.
+
+SI ÇA NE COUPE PAS
+- Quand la fenêtre de Discord est visible, Chut regarde son bouton micro pour vérifier. S'il reste ouvert, une
+  pastille orange te le dit : le raccourci manque ou a changé. Chut ne clique jamais dans Discord, et ne le fait
+  jamais passer devant. Fenêtre réduite, Discord ne met plus son bouton à jour : il se coupe quand même.
+- Ferme les paramètres de Discord : il bloque tous les raccourcis tant que cette page est ouverte.
+- Discord doit être en « Détection de la voix », pas en « Appuyer pour parler ».
+- Refais le réglage : ouvre Chut, Réglages, Refaire le réglage.
+- Quand une fenêtre lancée en administrateur est devant (Gestionnaire des tâches, certains jeux), Windows
+  bloque la touche de Chut : une pastille orange te prévient que Discord n'est pas coupé.
+  Lance tes applis normalement, pas en administrateur.
+- Discord doit être l'appli de bureau : dans un navigateur, il ne connaît pas ce raccourci.
+
+MISES À JOUR
+- Chut regarde quelques fois par jour s'il existe une nouvelle version, et l'installe dans un moment calme : jamais
+  pendant une dictée, un jeu en plein écran, ou quand sa fenêtre est ouverte. Tes réglages sont gardés.
+- Chaque version est signée par son auteur. Modifiée par quelqu'un d'autre, Chut la refuse. Si l'installation
+  rate, l'ancienne version reste en place.
+- Tu préfères décider ? Ouvre Chut, Réglages, Mises à jour : À la main. Chut ne va alors plus sur Internet, sauf
+  quand tu cliques sur Chercher.
+
+SÉCURITÉ ET VIE PRIVÉE
+- Chut n'ouvre jamais le micro : il demande seulement à Windows quelles applis l'utilisent.
+- Il n'enregistre rien de ce que tu dis. Il ne va sur Internet que pour les mises à jour : il lit deux fichiers
+  publics sur GitHub et n'envoie rien. Comme tout site, GitHub voit l'adresse IP de ta connexion.
+- Dans la fenêtre de Discord, il ne lit que les boutons à deux états, pour trouver celui du micro. Jamais
+  tes messages.
+- Il ne demande pas les droits administrateur.
+- En dehors du guide, il n'appuie sur sa touche que si une autre appli ouvre le micro pendant que Discord
+  l'utilise aussi.
+- La touche arrive aussi à la fenêtre devant toi. F24 n'y fait rien ; F12 ouvre les outils de développement
+  des navigateurs. Pour changer : ouvre Chut, Réglages, Refaire le réglage, étape 3.
+- Son journal (%LOCALAPPDATA%\Chut\journal.txt) ne contient que des heures, des états, le nom
+  des applis qui utilisent le micro et, en cas de panne, le message d'erreur technique. Il reste sur ton PC.
+- Tout le code est dans le dossier src : l'installateur fabrique le programme à partir de lui.
+- Chut simule une touche du clavier. Certains anti-triche (FACEIT, Vanguard…) peuvent ne pas aimer :
+  dans le doute, quitte Chut avant de jouer.
+
+POLICE
+Montserrat, © 2011 The Montserrat Project Authors, licence SIL Open Font 1.1 (src\OFL-Montserrat.txt).
+
+DÉSINSTALLER
+Double-clique sur Desinstaller.cmd, puis retire le raccourci dans Discord.

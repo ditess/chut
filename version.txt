@@ -1,0 +1,7 @@
+version=4.1.0
+sha256=01843644ebe49323f2c7885f2b262351b859818cf9b7bd2695a7cd9d102322f7
+note=Discord ne passe plus devant ta fenêtre quand tu dictes.
+note=Au choix : couper ton micro, ou ton micro et ton casque.
+note=Page Applis : on peut de nouveau revenir en Automatique.
+note=Chut se met à jour tout seul.
+signature=nO8SOxqP710ywY0kQDfXTEGeXs9QaH6cPc696yeL6+6ti4/TXQPraA6iNAC/kQrTOtI1hRjjQRHvgX7F/iLvJ4HqY2sWkHdZvkp2JsijlxNJbzdQ9Jrg/kFIIbmM7HevB05GaAantLSqqCjsBO6UEYkXqhQLToUvFvmcEZlCum92BeMxzFCKtwGKaORfZqHQv3LCKa+k2xTIpPhrs7nCfoPzFgg5aR7E8WQ/Qqrd2ieFZyZJpZKro2S6Kh77ylUsFR0PHSBEyLbfv+WiQKEeabRaPHcRZ6pcsO8JRObH6vMWpnThY6B2q6DAoa+I6FOi5hN8eLd57i5Fc+TdQLmNKaWxWjua1WUctsQLTwwh20vZyOH7ydYmae+rkOYDKNLCmF9cg6GqR6LfCgexMQMzIDh+JhAqHMSmi2/j15uhHlkZcqZpLSRaois3Y+uR1isnufeRz6wvUjnNP2S7gfTiuTdECpRbVn8XM/la36q5wp5Rrdyi4VhpLexbctUMgnXm
