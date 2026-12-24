@@ -26,7 +26,7 @@ namespace Chut
         const string AdresseOfficielle = "https://raw.githubusercontent.com/ditess/chut/main/";
         const string ClePublique = "<RSAKeyValue><Modulus>3IQpGsZPbIVfKzQfhzVgNuGQQTLdQXoGOqmmof6PMSMHbC5uF7b8uQA9KWGTZLF38tHFNFRZqDsJOyIleiY8w4GmuZMdsq++1H/o20smjReE5+2aB9HO1z4VLFrjjCEBQryoY9nzHjhny5F2uEtuOKiirZiikGDLW7yWidzx+dO+QC1EwkoVRdCzt3Q5C4PIRZuujpQLKQXa3PaGKTg6ls39sG444Oqo8PSx5DD8l7gpIVt1F9Iq8TPevYXRbnQBGFTeLbZPrDsjXsI6tXUiDeND0kfEXoDTRxKEOUZWG42IqXZgp8oTvKXBJN1FTPA072axOAadl+rvECSgQr2+WIVXqXsZyWPfGV6Az3u8w6hlE0Vg91ZgvkEHM2ghaSfFiXcUzGI5zgsS4RE2ztXdqfEpL05QKJ6j/jhUbDV61DYVrntRldMpbCLchXVbKcUJRTPn6zdnY1ZL+/6KJxGxfeR2G29uw7ZXlzpUeqgDJoi1k37owgBHf2W7flnmAD9V</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
 
-        const int PremiereFoisMs = 20000, EntreDeuxMs = 4 * 3600 * 1000, AttenteCalmeMs = 15000, ReseauMs = 15000;
+        const int PremiereFoisMs = 20000, EntreDeuxMs = 3600 * 1000, ApresEchecMs = 5 * 60 * 1000, FraicheurMs = 2 * 60 * 1000, AttenteCalmeMs = 15000, ReseauMs = 15000;
         const int AnnonceMax = 8 * 1024, ArchiveMax = 5 * 1024 * 1024, DeplieMax = 20 * 1024 * 1024, FichiersMax = 200, EssaisMax = 3;
 
         readonly Func<bool> calme;
@@ -67,6 +67,13 @@ namespace Chut
         /// <summary>Cherche tout de suite.</summary>
         public void Chercher() { demandee = true; signal.Set(); }
 
+        /// <summary>La fenêtre s'ouvre : on y montre un état frais, sauf si la personne a choisi de chercher elle-même.</summary>
+        public void Rafraichir()
+        {
+            var vu = Verifiee;
+            if (Reglages.MajAuto && Etape != EtapeMaj.Prete && Etape != EtapeMaj.Installe && (vu == null || (DateTime.Now - vu.Value).TotalMilliseconds > FraicheurMs)) Chercher();
+        }
+
         /// <summary>Installe tout de suite la version trouvée, sans attendre un moment calme.</summary>
         public void Installer() { installerVite = true; signal.Set(); }
 
@@ -95,7 +102,7 @@ namespace Chut
                     if (reportee) etape = (int)EtapeMaj.Prete; else archive = null;
                 }
                 installerVite = false;
-                if (!arret && !demandee) signal.WaitOne(archive != null ? (Programme.Essai == "" ? AttenteCalmeMs : 300) : EntreDeuxMs);
+                if (!arret && !demandee) signal.WaitOne(archive != null ? (Programme.Essai == "" ? AttenteCalmeMs : 300) : Etape == EtapeMaj.HorsLigne ? (Programme.Essai == "" ? ApresEchecMs : 1500) : EntreDeuxMs);
             }
         }
 

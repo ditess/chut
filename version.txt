@@ -1,7 +1,6 @@
-version=4.1.0
-sha256=01843644ebe49323f2c7885f2b262351b859818cf9b7bd2695a7cd9d102322f7
-note=Discord ne passe plus devant ta fenêtre quand tu dictes.
-note=Au choix : couper ton micro, ou ton micro et ton casque.
-note=Page Applis : on peut de nouveau revenir en Automatique.
-note=Chut se met à jour tout seul.
-signature=nO8SOxqP710ywY0kQDfXTEGeXs9QaH6cPc696yeL6+6ti4/TXQPraA6iNAC/kQrTOtI1hRjjQRHvgX7F/iLvJ4HqY2sWkHdZvkp2JsijlxNJbzdQ9Jrg/kFIIbmM7HevB05GaAantLSqqCjsBO6UEYkXqhQLToUvFvmcEZlCum92BeMxzFCKtwGKaORfZqHQv3LCKa+k2xTIpPhrs7nCfoPzFgg5aR7E8WQ/Qqrd2ieFZyZJpZKro2S6Kh77ylUsFR0PHSBEyLbfv+WiQKEeabRaPHcRZ6pcsO8JRObH6vMWpnThY6B2q6DAoa+I6FOi5hN8eLd57i5Fc+TdQLmNKaWxWjua1WUctsQLTwwh20vZyOH7ydYmae+rkOYDKNLCmF9cg6GqR6LfCgexMQMzIDh+JhAqHMSmi2/j15uhHlkZcqZpLSRaois3Y+uR1isnufeRz6wvUjnNP2S7gfTiuTdECpRbVn8XM/la36q5wp5Rrdyi4VhpLexbctUMgnXm
+version=4.2.0
+sha256=f657917ae332c754e053b75015f4ce92c0828467a5000fd9b521e66db05f57c4
+note=Un bouton Discord, à côté du nom, pour rejoindre le serveur.
+note=Les mises à jour arrivent en moins d'une heure, et dès que tu ouvres Chut.
+note=Une licence : Chut est gratuit, mais sa copie est interdite.
+signature=uzWZ9yuljrJN8katz/acjiricE9wK3litSImlp6RhstP9i+Dm8SgDxjnxMCnLVXBtvrTjLCG24HC3T/OofvvoVgmE80yQgKTQGGyPA5YlwtWwD++mW7BYBlMM33Aw5/fztvt5hXVurBVVzzDQEVpiJWkxoLofS7qLO056oR2p1w9gVLlD0vnBTYZPQeFdVHvh/Ta+yigRKoHYpz7wf3INBTlrIt+ALcLdQ9PmJ+UosH8hcJ8rDYLyEOo4INJJSmfSQrKf0w4c9g7WSzkwMQDZY3c5viGjjhaF7/ev4iOsm7BHzjXer5TerpUn4+A9TrnBv5Sqf7Hy5ATNY3p3QIJHDpoBVDCvl+jsfZ56dHJEOPKiAr9NQULuTwZsYd5YmaO/b45jfx/iskjR5685dABz4Q0lMUJjp9CidYc28JSWSXHZDw9D9jmw2C2klrPj/xRMCBb1nxPAwbFqL7HwnnAx141k7Ys1q25ZrrWh+B/mV1LaU/4g8A2FdZkO6j++qkY

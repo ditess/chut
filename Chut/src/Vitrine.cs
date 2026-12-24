@@ -46,6 +46,7 @@ namespace Chut
                 accueil = new Accueil(moteur, OuvrirGuide, maj);
                 accueil.Closed += delegate { accueil = null; Prevenir(); };
                 accueil.Show();
+                if (maj != null) maj.Rafraichir();
             }
             Devant(accueil);
         }

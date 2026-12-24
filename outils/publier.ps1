@@ -21,4 +21,4 @@ Remove-Item $essai
 Git-Sur add -A
 Git-Sur commit -q -m "Chut $version"
 Git-Sur push -q origin HEAD:main
-Write-Host "Chut $version est en ligne. Les Chut installés la prendront dans les prochaines heures."
+Write-Host "Chut $version est en ligne. Les Chut installés la prendront dans l'heure."

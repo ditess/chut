@@ -1,5 +1,6 @@
 4.2.0
 Un bouton Discord, à côté du nom, pour rejoindre le serveur.
+Les mises à jour arrivent en moins d'une heure, et dès que tu ouvres Chut.
 Une licence : Chut est gratuit, mais sa copie est interdite.
 
 4.1.0

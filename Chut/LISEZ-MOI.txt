@@ -48,8 +48,9 @@ SI ÇA NE COUPE PAS
 - Discord doit être l'appli de bureau : dans un navigateur, il ne connaît pas ce raccourci.
 
 MISES À JOUR
-- Chut regarde quelques fois par jour s'il existe une nouvelle version, et l'installe dans un moment calme : jamais
-  pendant une dictée, un jeu en plein écran, ou quand sa fenêtre est ouverte. Tes réglages sont gardés.
+- Chut regarde toutes les heures, et quand tu ouvres sa fenêtre, s'il existe une nouvelle version. Il l'installe
+  dans un moment calme : jamais pendant une dictée, un jeu en plein écran, ou quand sa fenêtre est ouverte.
+  Tes réglages sont gardés.
 - Chaque version est signée par son auteur. Modifiée par quelqu'un d'autre, Chut la refuse. Si l'installation
   rate, l'ancienne version reste en place.
 - Tu préfères décider ? Ouvre Chut, Réglages, Mises à jour : À la main. Chut ne va alors plus sur Internet, sauf
