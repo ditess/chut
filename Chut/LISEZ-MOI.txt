@@ -51,7 +51,8 @@ SI ÇA NE COUPE PAS
 
 MISES À JOUR
 - Chut regarde toutes les heures, et quand tu ouvres sa fenêtre, s'il existe une nouvelle version. Il l'installe
-  dans un moment calme : jamais pendant une dictée, un jeu en plein écran, ou quand sa fenêtre est ouverte.
+  dans un moment calme : jamais pendant une dictée, un jeu en plein écran, ou pendant que tu te sers de sa fenêtre.
+  Pressé ? Un bouton « Mettre à jour » apparaît alors en haut de cette fenêtre.
   Tes réglages sont gardés.
 - Chaque version est signée par son auteur. Modifiée par quelqu'un d'autre, Chut la refuse. Si l'installation
   rate, l'ancienne version reste en place.

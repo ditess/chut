@@ -28,8 +28,15 @@ namespace Chut
             this.refermee = refermee;
         }
 
-        /// <summary>Une fenêtre de Chut est ouverte.</summary>
-        public bool Ouverte { get { return accueil != null || guide != null; } }
+        const int OublieeMs = 5 * 60 * 1000;
+        volatile bool devant;
+        volatile int quitteeA;
+
+        /// <summary>
+        /// Quelqu'un se sert d'une fenêtre de Chut, ou s'en servait il y a peu. Ouverte mais oubliée derrière
+        /// un jeu, elle ne doit pas empêcher Chut de se mettre à jour.
+        /// </summary>
+        public bool Regardee { get { return guide != null || (accueil != null && (devant || unchecked(Environment.TickCount - quitteeA) < OublieeMs)); } }
 
         public void MontrerAccueil() { Sur(OuvrirAccueil); }
         public void MontrerGuide() { Sur(OuvrirGuide); }
@@ -44,7 +51,10 @@ namespace Chut
             if (accueil == null)
             {
                 accueil = new Accueil(moteur, OuvrirGuide, maj);
-                accueil.Closed += delegate { accueil = null; Prevenir(); };
+                quitteeA = Environment.TickCount;
+                accueil.Activated += delegate { devant = true; };
+                accueil.Deactivated += delegate { devant = false; quitteeA = Environment.TickCount; };
+                accueil.Closed += delegate { accueil = null; devant = false; Prevenir(); };
                 accueil.Show();
                 if (maj != null) maj.Rafraichir();
             }

@@ -38,7 +38,7 @@ namespace Chut
         volatile Annonce annonce;
         long verifieeA;
 
-        /// <param name="calme">Vrai si installer maintenant ne gênerait pas : ni dictée, ni jeu, ni fenêtre de Chut ouverte.</param>
+        /// <param name="calme">Vrai si installer maintenant ne gênerait pas : ni dictée, ni jeu, ni fenêtre de Chut sous les yeux.</param>
         public MiseAJour(Func<bool> calme)
         {
             this.calme = calme;

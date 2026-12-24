@@ -30,7 +30,7 @@ namespace Chut
         readonly TranslateTransform glisseRuban = new TranslateTransform();
         readonly GrandTitre titre = new GrandTitre(82), titreApplis = new GrandTitre(60), titreReglages = new GrandTitre(60);
         readonly TextBlock detail = Allure.Texte("", 17, Encre.Gris);
-        readonly Pilule contexte = new Pilule("", 34), ongletApplis = new Pilule("Applis", 46), ongletReglages = new Pilule("Réglages", 46), reglage = new Pilule("Régler Discord", 46), seulMicro = new Pilule("Micro", 40), aussiCasque = new Pilule("Micro et casque", 40);
+        readonly Pilule contexte = new Pilule("", 34), ongletApplis = new Pilule("Applis", 46), ongletReglages = new Pilule("Réglages", 46), reglage = new Pilule("Régler Discord", 46), nouveaute = new Pilule("Mettre à jour", 46), seulMicro = new Pilule("Micro", 40), aussiCasque = new Pilule("Micro et casque", 40);
         readonly Pilule pause;
         readonly Regle regle = new Regle();
         readonly Grid pageEtat = new Grid(), pageApplis = new Grid { Visibility = Visibility.Collapsed }, pageReglages = new Grid { Visibility = Visibility.Collapsed };
@@ -89,7 +89,10 @@ namespace Chut
             // Par-dessus le ruban, un bouton au trait serait illisible : on lui donne le fond de la fenêtre.
             ongletApplis.Background = ongletReglages.Background = Encre.Pinceau(Encre.Fond);
             reglage.Pleine(Encre.Magenta);
-            foreach (var b in new UIElement[] { reglage, ongletApplis, ongletReglages, pause })
+            nouveaute.Pleine(Encre.Bleu);
+            nouveaute.Visibility = Visibility.Collapsed;
+            nouveaute.Click += delegate { if (maj != null) maj.Installer(); };
+            foreach (var b in new UIElement[] { reglage, nouveaute, ongletApplis, ongletReglages, pause })
             {
                 ((FrameworkElement)b).Margin = new Thickness(0, 0, 8, 0);
                 boutons.Children.Add(b);
@@ -196,6 +199,12 @@ namespace Chut
             bool vocal = moteur.DiscordEnVocal;
             if (page == Page.Applis) ActualiserApplis();
             if (page == Page.Reglages) ActualiserReglages();
+
+            // Une version attend que la fenêtre se ferme : autant le dire, et proposer de ne pas attendre.
+            var etape = maj == null ? EtapeMaj.JamaisCherche : maj.Etape;
+            nouveaute.Visibility = etape == EtapeMaj.Prete || etape == EtapeMaj.Installe ? Visibility.Visible : Visibility.Collapsed;
+            nouveaute.Content = etape == EtapeMaj.Installe ? "Installation…" : "Mettre à jour";
+            nouveaute.IsEnabled = etape != EtapeMaj.Installe;
 
             // Rien n'a bougé : on ne redessine rien. La règle des dictées, elle, avance toutes les deux secondes.
             string vu = string.Join("|", new object[] { etat, appli, vocal, moteur.Constat, moteur.Raison, moteur.Touche.Nom, moteur.Actif, moteur.RaccourciMuet, Reglages.DiscordRegle, Reglages.Casque, Environment.TickCount / 2000 });

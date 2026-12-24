@@ -17,4 +17,12 @@ namespace Chut { static class TestsFenetre {
     var avant = Bouton(w, "Automatique"); Attendre(500);
     Verifie("un clic lent tombe toujours sur le même bouton", avant != null && ReferenceEquals(avant, Bouton(w, "Automatique")));
     foreach (var suite in new[] { "Automatique", "Jamais", "Automatique", "Toujours", "Automatique" }) { Cliquer(Bouton(w, suite)); Verifie("choisir " + suite, Reglages.Appli("essai") == (suite == "Toujours" ? true : suite == "Jamais" ? false : (bool?)null) && Bouton(w, suite) != null); }
-    w.Close(); Reglages.ChoisirAppli("essai", null); Console.WriteLine(total + " tests, " + (echecs == 0 ? "tout passe" : echecs + " en échec")); return echecs; } } }
+    w.Close();
+    // Une version est prête : le bouton apparaît. La fenêtre oubliée ne bloque pas l'installation, la fenêtre regardée si.
+    var maj = new MiseAJour(delegate { return false; }); var w2 = new Accueil(m, delegate { }, maj) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -3000, Top = 0 }; w2.Show(); Attendre(400);
+    var bouton = (Pilule)typeof(Accueil).GetField("nouveaute", Prive).GetValue(w2); var etape = typeof(MiseAJour).GetField("etape", Prive); Verifie("à jour : pas de bouton", bouton.Visibility == Visibility.Collapsed);
+    etape.SetValue(maj, (int)EtapeMaj.Prete); Attendre(300); Verifie("version prête : le bouton apparaît", bouton.Visibility == Visibility.Visible && bouton.IsEnabled); Cliquer(bouton); Verifie("il demande l'installation", (bool)typeof(MiseAJour).GetField("installerVite", Prive).GetValue(maj));
+    etape.SetValue(maj, (int)EtapeMaj.Installe); Attendre(300); Verifie("pendant l'installation : plus cliquable", !bouton.IsEnabled); w2.Close();
+    var v = new Vitrine(m, null, delegate { }); Verifie("aucune fenêtre : rien ne bloque", !v.Regardee); typeof(Vitrine).GetField("accueil", Prive).SetValue(v, w2); var quittee = typeof(Vitrine).GetField("quitteeA", Prive); var devant = typeof(Vitrine).GetField("devant", Prive);
+    devant.SetValue(v, true); quittee.SetValue(v, Environment.TickCount - 3600000); Verifie("fenêtre au premier plan : on attend", v.Regardee); devant.SetValue(v, false); quittee.SetValue(v, Environment.TickCount - 60000); Verifie("quittée depuis une minute : on attend encore", v.Regardee); quittee.SetValue(v, Environment.TickCount - 301000); Verifie("oubliée depuis cinq minutes : ça ne bloque plus", !v.Regardee);
+    Reglages.ChoisirAppli("essai", null); Console.WriteLine(total + " tests, " + (echecs == 0 ? "tout passe" : echecs + " en échec")); return echecs; } } }

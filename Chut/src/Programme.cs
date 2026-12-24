@@ -13,7 +13,7 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Chut")]
 [assembly: AssemblyDescription("Coupe ton micro Discord pendant que tu dictes dans une autre appli")]
 [assembly: AssemblyCopyright("© 2026 ditess. Tous droits réservés.")]
-[assembly: AssemblyVersion("4.3.0.0")]
+[assembly: AssemblyVersion("4.3.1.0")]
 
 namespace Chut
 {
@@ -113,7 +113,7 @@ namespace Chut
             bloque = EnIcone(Dessin.Visage(taille, Theme.Jaune, Theme.Fond, false));
             gris = EnIcone(Dessin.Visage(taille, Theme.TexteEfface, Theme.Fond, true));
 
-            maj = new MiseAJour(delegate { return moteur.Calme && !vitrine.Ouverte; });
+            maj = new MiseAJour(delegate { return moteur.Calme && !vitrine.Regardee; });
             vitrine = new Vitrine(moteur, maj, delegate
             {
                 SurUI(delegate { if (!ferme) icone.ShowBalloonTip(5000, "Chut reste actif", "Son icône est près de l'horloge, parfois rangée sous la flèche ^. Double-clique dessus pour rouvrir la fenêtre.", ToolTipIcon.None); });

@@ -1,3 +1,7 @@
+4.3.1
+Un bouton « Mettre à jour » dans la fenêtre dès qu'une version est prête.
+Une fenêtre de Chut oubliée ouverte ne bloque plus les mises à jour.
+
 4.3.0
 Un vrai installateur, en un seul fichier.
 Chut apparaît dans les applications installées de Windows, pour l'enlever proprement.
