@@ -8,37 +8,64 @@
 - **Prix :** gratuit. **Marchés :** tous. **Langue :** français seulement.
 
 ## Nom
-Chut
-*(s'il est déjà pris : « Chut Micro », puis « Chut par ditess »)*
+Chut Micro *(« Chut » était déjà pris)*
 
 ## Description
-Chut a besoin de l'application Discord pour Windows. Il ne fonctionne pas avec Discord ouvert dans un navigateur.
+Nécessite l'application Discord pour Windows (pas Discord dans un navigateur).
 
-Tu dictes un message à une IA ou à ton navigateur pendant que tu es en vocal, et tout le monde t'entend ? Chut coupe ton micro Discord tout seul dès qu'une autre appli t'écoute, puis le rouvre quand tu as fini. Tu n'as rien à faire.
+Tu dictes un message à une IA pendant que tu es en vocal, et tout le salon t'entend. Tu cherches le bouton micro, tu l'oublies une fois sur deux, et tu restes muet dix minutes sans le savoir.
 
-• Couper ton micro, ou ton micro et le son de Discord : c'est toi qui choisis.
-• Marche avec les applis qui ouvrent le micro pour dicter. Les jeux, les enregistreurs et les applis d'appel sont ignorés.
-• Pour chaque appli, choisis : Automatique, Toujours ou Jamais.
-• Une petite pastille te dit quand Discord est coupé, et quand il est rouvert.
-• Léger : il attend près de l'horloge sans te déranger.
+Chut s'en occupe. Dès qu'une autre appli écoute ta voix, il coupe ton micro Discord. Dès que tu as fini, il le rouvre. Tu ne touches à rien.
 
-Au premier lancement, un guide t'aide à ajouter un raccourci dans Discord. Quatre étapes, une seule fois.
 
-Vie privée : Chut n'écoute et n'enregistre jamais ta voix. Il demande seulement à Windows quelles applis utilisent un micro, et ne se connecte pas à Internet.
+CE QUE TU CHOISIS
 
-Bon à savoir : Chut simule l'appui sur une touche du clavier (F24). Par prudence, quitte-le avant de lancer un jeu protégé par un anti-triche.
+• Micro seul : on ne t'entend plus, mais toi tu entends toujours tes amis.
+• Micro et casque : leur son se coupe aussi, le temps de dicter.
+• Appli par appli : Automatique, Toujours ou Jamais.
 
-Chut est un projet indépendant, sans lien avec Discord Inc.
+
+CE QUE TU VOIS
+
+• Un ruban coloré qui ondule quand Discord t'entend, et qui s'éteint quand tu es coupé.
+• Une petite pastille en haut de l'écran, pour savoir d'un coup d'œil si on t'entend.
+• Tes dictées de la dernière heure, d'un seul regard.
+
+
+MARCHE AVEC
+
+Les applis qui ouvrent ton micro pour dicter : assistants IA, saisie vocale, sites dans ton navigateur. Les jeux, les enregistreurs et les applis d'appel sont ignorés d'office, pour ne pas te couper toute une partie.
+
+
+PRÊT EN QUATRE ÉTAPES
+
+Au premier lancement, un guide te montre où cliquer pour ajouter un raccourci dans Discord. C'est à faire une seule fois.
+
+
+TA VOIX RESTE À TOI
+
+Chut n'écoute et n'enregistre jamais rien. Il demande seulement à Windows quelles applis utilisent un micro. Il ne se connecte pas à Internet, n'affiche pas de publicité et ne lit pas tes messages.
+
+
+BON À SAVOIR
+
+• Chut simule l'appui sur une touche du clavier (F24). Par prudence, quitte-le avant de lancer un jeu protégé par un anti-triche.
+• L'interface est en français.
+• Chut est un projet indépendant, sans lien avec Discord Inc.
+
+## Description courte
+Coupe ton micro Discord tout seul pendant que tu dictes dans une autre appli, puis le rouvre.
 
 ## Nouveautés de cette version
 Première version sur le Microsoft Store.
 
 ## Fonctionnalités (une par ligne)
-Coupe ton micro Discord tout seul quand tu dictes
-Micro seul, ou micro et son de Discord
-Un choix par appli
-Une pastille qui te dit si on t'entend
-Ne se connecte pas à Internet
+Coupe ton micro Discord dès qu'une autre appli t'écoute
+Le rouvre tout seul quand tu as fini
+Micro seul, ou micro et casque
+Un choix par appli : Automatique, Toujours ou Jamais
+Une pastille pour savoir si on t'entend
+N'enregistre rien et ne se connecte pas à Internet
 
 ## Mots-clés (sept au maximum)
 micro
@@ -49,19 +76,18 @@ saisie vocale
 couper le micro
 raccourci
 
-## Images
-- **Captures :** 1-discord-t-entend.png, 2-discord-coupe.png, 3-tes-applis.png, 4-reglages.png (1500 × 960)
-- **Logo 1:1 :** logo-1080.png
-- **Affiche 2:3 :** affiche-1440x2160.png
+## Images, dans cet ordre (2560 × 1440)
+1. 1-discord-se-tait.png : Tu dictes, Discord se tait.
+2. 2-il-se-rouvre.png : Tu finis, il se rouvre.
+3. 3-micro-ou-casque.png : Micro seul, ou casque aussi.
+4. 4-appli-par-appli.png : Tu décides appli par appli.
+5. 5-un-guide.png : Réglé en quatre étapes.
+6. 6-rien-n-est-enregistre.png : Ta voix reste à toi.
 
-Légendes des captures :
-1. Discord t'entend : tout est normal.
-2. Tu dictes : Discord est coupé.
-3. Choisis quelles applis coupent Discord.
-4. Tout se règle en un clic.
+Logo 1:1 : logo-1080.png. Affiche 2:3 : affiche-1440x2160.png.
 
-## Pourquoi « runFullTrust » (question posée à l'envoi)
-Chut is a classic desktop (WPF) app. It needs full trust to: (1) list which apps are currently using a microphone through the Windows Core Audio session API, without ever opening the microphone; (2) press and hold one key (F24) with SendInput, which the user has bound to Discord's own "Push to Mute" action; (3) read, never click, the state of Discord's microphone button through UI Automation, to confirm the mute worked; (4) optionally mute Discord's own output in the Windows volume mixer, only if the user chooses this option.
+## Pourquoi « runFullTrust » (question posée à l'envoi, 500 caractères au plus)
+Classic desktop (WPF) app. Full trust is needed to: (1) list which apps are using a microphone via the Core Audio session API, never opening the microphone; (2) hold one key (F24) with SendInput, which the user bound to Discord's own "Push to Mute" action; (3) read, never click, Discord's microphone button through UI Automation, to confirm the mute worked; (4) mute Discord's output in the Windows volume mixer, only if the user picks this option.
 
 ## Notes pour la certification
 Chut needs the free Discord desktop app and a Discord account of your own. No account is needed for Chut itself. The interface is in French.

@@ -61,7 +61,7 @@ namespace Chut
             fond.Children.Add(ruban);
             fond.Children.Add(PageEtat());
             fond.Children.Add(PageListe(pageApplis, titreApplis, "En automatique, une appli coupe Discord 5 minutes au plus. Les jeux, les enregistreurs et les appels sont ignorés.", lignes));
-            fond.Children.Add(PageListe(pageReglages, titreReglages, "Tu utilises Chut " + MiseAJour.Actuelle + ". Tout est enregistré dès que tu cliques.", lignesReglages));
+            fond.Children.Add(PageListe(pageReglages, titreReglages, "Tu utilises Chut " + MiseAJour.Actuelle + ". Tes choix sont gardés dès que tu cliques.", lignesReglages));
             fond.Children.Add(Barre());
             Content = fond;
 

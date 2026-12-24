@@ -22,7 +22,8 @@ Remove-Item "$Sortie\FabriqueStore.exe"
 Copy-Item "$projet\Chut\LICENCE.txt", "$src\OFL-Montserrat.txt" $paquet
 
 $identite = @{}
-foreach ($l in [IO.File]::ReadAllLines("$PSScriptRoot\identite.txt")) { if ($l -match '^(\w+)=(.+)$') { $identite[$Matches[1]] = [Security.SecurityElement]::Escape($Matches[2].Trim()) } }
+$fiche = if (Test-Path "$PSScriptRoot\identite.local.txt") { "$PSScriptRoot\identite.local.txt" } else { "$PSScriptRoot\identite.txt" } # la vraie reste sur le PC de l'auteur
+foreach ($l in [IO.File]::ReadAllLines($fiche)) { if ($l -match '^(\w+)=(.+)$') { $identite[$Matches[1]] = [Security.SecurityElement]::Escape($Matches[2].Trim()) } }
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo("$paquet\Chut.exe").FileVersion
 $manifeste = [IO.File]::ReadAllText("$PSScriptRoot\AppxManifest.modele.xml").Replace('{NOM}', $identite.nom).Replace('{EDITEUR}', $identite.editeur).Replace('{EDITEUR_AFFICHE}', $identite.editeur_affiche).Replace('{TITRE}', $identite.titre).Replace('{VERSION}', $version)
 [IO.File]::WriteAllText("$paquet\AppxManifest.xml", $manifeste, (New-Object Text.UTF8Encoding $false))

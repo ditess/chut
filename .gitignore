@@ -1,3 +1,5 @@
 Chut-v*/
 *.exe
 !/Installer-Chut.exe
+store/identite.local.txt
+*.msix
