@@ -81,6 +81,7 @@ static class EssaiComplet
         Environment.SetEnvironmentVariable("CHUT_ESSAI", "Essai" + a[4]);
         options = "--touche " + touche + " --ecouter " + Nom(claudeExe) + " --discord " + Nom(discordExe);
         if (a[4] == "partout") options = "--touche " + touche + " --plafond 2500 --ecouter FauxDicteur,FauxJeu,obs64,superwhisper --discord " + Nom(discordExe);
+        options += " " + Environment.GetEnvironmentVariable("CHUT_OPTIONS"); // la version du Store ouvre sa fenêtre sans --demarrage
         oreille = new Oreille(horloge, Code);
         ev = oreille.Evenements;
         var chut = Lancer(chutExe, options);

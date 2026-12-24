@@ -1,0 +1,6 @@
+# À recopier depuis l'Espace partenaires : Chut > Gestion du produit > Identité du produit.
+# Tant que ce sont des valeurs d'essai, le paquet n'est pas acceptable par le Store.
+nom=ditess.Chut
+editeur=CN=00000000-0000-0000-0000-000000000000
+editeur_affiche=ditess
+titre=Chut

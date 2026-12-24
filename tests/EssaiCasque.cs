@@ -10,7 +10,7 @@ namespace Chut { static class EssaiCasque {
   static Process Lancer(string e, string args) { return Process.Start(new ProcessStartInfo(e, args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }); }
   static Process Pret(string e, string args) { var p = Lancer(e, args); p.StandardOutput.ReadLine(); ThreadPool.QueueUserWorkItem(delegate { p.StandardOutput.ReadToEnd(); }); return p; }
   static void Tuer(Process p) { if (!p.HasExited) p.Kill(); p.WaitForExit(); }
-  static void DemarrerChut() { chut = Lancer(exe[0], "--touche F23 --ecouter obs64 --discord obs32"); Thread.Sleep(1300); }
+  static void DemarrerChut() { chut = Lancer(exe[0], "--touche F23 --ecouter obs64 --discord obs32 " + Environment.GetEnvironmentVariable("CHUT_OPTIONS")); Thread.Sleep(1300); }
   // Lit (et au besoin change) le bouton muet du faux Discord dans le mélangeur de Windows. Null : pas de son en cours, ou des sons pas tous d'accord.
   static bool? Muet(bool? mettre) {
     bool? r = null; bool mele = false; var en = (IMMDeviceEnumerator)new MMDeviceEnumerator(); IMMDeviceCollection l; int n; en.EnumAudioEndpoints(0, 1, out l); l.GetCount(out n);

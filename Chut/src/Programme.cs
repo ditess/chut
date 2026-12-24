@@ -11,9 +11,10 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Chut")]
 [assembly: AssemblyProduct("Chut")]
+[assembly: AssemblyCompany("ditess")]
 [assembly: AssemblyDescription("Coupe ton micro Discord pendant que tu dictes dans une autre appli")]
 [assembly: AssemblyCopyright("© 2026 ditess. Tous droits réservés.")]
-[assembly: AssemblyVersion("4.3.1.0")]
+[assembly: AssemblyVersion("4.4.0.0")]
 
 namespace Chut
 {
@@ -36,8 +37,13 @@ namespace Chut
 
         static void Lancer(string[] args)
         {
+#if STORE
+            string nom = @"Local\ChutStore" + Essai;
+#else
             if (Installation.Demandee(args)) { Installation.Executer(args); return; }
             string nom = @"Local\Chut" + Essai;
+#endif
+            bool auDemarrage = Array.IndexOf(args, "--demarrage") >= 0;
             bool premier;
             using (var instance = new Mutex(true, nom + ".Instance", out premier))
             using (var quitter = new EventWaitHandle(false, EventResetMode.AutoReset, nom + ".Quitter"))
@@ -46,6 +52,7 @@ namespace Chut
                 bool demandeArret = Array.IndexOf(args, "--quitter") >= 0;
                 if (!premier)
                 {
+                    if (auDemarrage) return;
                     // Déjà lancé : on lui passe la demande. Relancer Chut rouvre donc le guide.
                     (demandeArret ? quitter : reglages).Set();
                     if (demandeArret) try { instance.WaitOne(5000); } catch (AbandonedMutexException) { }
@@ -54,8 +61,17 @@ namespace Chut
                 if (demandeArret) return;
 
                 Moteur moteur = null;
+#if STORE
+                Journal.Ouvrir(Path.Combine(Paquet.Dossier, "journal.txt"));
+                Paquet.ArreterAncien();
+                Paquet.RelancerApresMiseAJour();
+                // Ouvert depuis le menu Démarrer : on montre la fenêtre. Seul le démarrage de Windows est discret.
+                bool ouvrir = !auDemarrage;
+#else
                 Installation.InscrireSiEnPlace();
                 Journal.Ouvrir(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "journal.txt"));
+                bool ouvrir = Array.IndexOf(args, "--installe") >= 0 || Array.IndexOf(args, "--reglages") >= 0;
+#endif
                 // Une erreur d'affichage est notée et n'arrête pas Chut ; une erreur grave est notée avant l'arrêt.
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
                 Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { Journal.Ecrire("erreur : " + e.Exception); };
@@ -73,7 +89,7 @@ namespace Chut
                 using (var appli = new Icone(moteur, quitter, reglages))
                 {
                     Journal.Ecrire("Chut " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + " démarre, touche " + moteur.Touche.Nom);
-                    if (Array.IndexOf(args, "--installe") >= 0 || Array.IndexOf(args, "--reglages") >= 0) appli.Ouvrir();
+                    if (ouvrir) appli.Ouvrir();
                     if (Array.IndexOf(args, "--maj") >= 0) appli.DireAJour();
                     Application.Run(appli);
                 }

@@ -71,6 +71,9 @@ namespace Chut
         readonly DispatcherTimer guet = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         IntPtr fenetre;
 
+        /// <summary>Pour les captures en haute définition, plus fines que l'écran.</summary>
+        public static double FinesseMini = 1;
+
         public Ruban()
         {
             // Dès maintenant : WPF refuse d'initialiser la scène si c'est l'affichage qui la touche en premier.
@@ -148,7 +151,7 @@ namespace Chut
         void Cadrer()
         {
             if (ActualWidth < 1 || ActualHeight < 1) return;
-            PreparerMateriaux(VisualTreeHelper.GetDpi(this).DpiScaleX);
+            PreparerMateriaux(Math.Max(FinesseMini, VisualTreeHelper.GetDpi(this).DpiScaleX));
             scene.Viewport = new Rect(0, 0, ActualWidth, ActualHeight);
             camera.Position = new Point3D(ActualWidth / 2, -ActualHeight / 2, 1000);
             camera.Width = ActualWidth;

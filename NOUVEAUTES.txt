@@ -1,3 +1,6 @@
+4.4.0
+Préparation de la version du Microsoft Store.
+
 4.3.1
 Un bouton « Mettre à jour » dans la fenêtre dès qu'une version est prête.
 Une fenêtre de Chut oubliée ouverte ne bloque plus les mises à jour.

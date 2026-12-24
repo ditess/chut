@@ -91,7 +91,13 @@ namespace Chut
             reglage.Pleine(Encre.Magenta);
             nouveaute.Pleine(Encre.Bleu);
             nouveaute.Visibility = Visibility.Collapsed;
+#if STORE
+            nouveaute.Content = Allure.Insecable("Enlever l'ancien Chut");
+            nouveaute.ToolTip = "La version téléchargée avant le Store est encore installée : les deux se gêneraient.";
+            nouveaute.Click += delegate { OuvrirAdresse("ms-settings:appsfeatures"); };
+#else
             nouveaute.Click += delegate { if (maj != null) maj.Installer(); };
+#endif
             foreach (var b in new UIElement[] { reglage, nouveaute, ongletApplis, ongletReglages, pause })
             {
                 ((FrameworkElement)b).Margin = new Thickness(0, 0, 8, 0);
@@ -111,8 +117,7 @@ namespace Chut
         {
             var b = Rond(LogoDiscord, 46, Encre.Fond, Encre.Papier, "Rejoindre le Discord", delegate
             {
-                try { using (System.Diagnostics.Process.Start(Invitation)) { } }
-                catch (System.ComponentModel.Win32Exception) { MessageBox.Show("Aucun navigateur ne s'est ouvert. L'invitation : " + Invitation, "Chut"); }
+                OuvrirAdresse(Invitation);
             });
             var logo = (Path)b.Content;
             logo.Fill = logo.Stroke;
@@ -123,6 +128,12 @@ namespace Chut
             b.Margin = new Thickness(16, 0, 0, 0);
             b.VerticalAlignment = VerticalAlignment.Center;
             return b;
+        }
+
+        static void OuvrirAdresse(string adresse)
+        {
+            try { using (System.Diagnostics.Process.Start(adresse)) { } }
+            catch (System.ComponentModel.Win32Exception) { MessageBox.Show("Windows n'a pas pu ouvrir cette adresse : " + adresse, "Chut"); }
         }
 
         UIElement PageEtat()
@@ -200,11 +211,15 @@ namespace Chut
             if (page == Page.Applis) ActualiserApplis();
             if (page == Page.Reglages) ActualiserReglages();
 
+#if STORE
+            nouveaute.Visibility = Paquet.AncienPresent ? Visibility.Visible : Visibility.Collapsed;
+#else
             // Une version attend que la fenêtre se ferme : autant le dire, et proposer de ne pas attendre.
             var etape = maj == null ? EtapeMaj.JamaisCherche : maj.Etape;
             nouveaute.Visibility = etape == EtapeMaj.Prete || etape == EtapeMaj.Installe ? Visibility.Visible : Visibility.Collapsed;
             nouveaute.Content = etape == EtapeMaj.Installe ? "Installation…" : "Mettre à jour";
             nouveaute.IsEnabled = etape != EtapeMaj.Installe;
+#endif
 
             // Rien n'a bougé : on ne redessine rien. La règle des dictées, elle, avance toutes les deux secondes.
             string vu = string.Join("|", new object[] { etat, appli, vocal, moteur.Constat, moteur.Raison, moteur.Touche.Nom, moteur.Actif, moteur.RaccourciMuet, Reglages.DiscordRegle, Reglages.Casque, Environment.TickCount / 2000 });
@@ -329,11 +344,16 @@ namespace Chut
             var refaire = Bouton(Reglages.DiscordRegle ? "Refaire le réglage" : "Régler Discord", false, regler);
             if (aRegler) refaire.Pleine(Encre.Magenta);
             lignesReglages.Children.Add(Ligne("Raccourci Discord", moteur.RaccourciMuet ? "La dernière fois, Discord n'a pas réagi à " + moteur.Touche.Nom + "." : Reglages.DiscordRegle ? "C'est réglé, avec la touche " + moteur.Touche.Nom + "." : "Pas encore réglé : Discord ne peut pas se couper.", rang++, refaire));
+#if STORE
+            lignesReglages.Children.Add(Ligne("Au démarrage", "Choisis si Chut se lance avec Windows. Il le fait sans rien ouvrir.", rang++, Bouton("Changer", false, delegate { OuvrirAdresse("ms-settings:startupapps"); })));
+            lignesReglages.Children.Add(Ligne("Mises à jour", "Le Microsoft Store s'en occupe.", rang++, Bouton("Ouvrir le Store", false, delegate { OuvrirAdresse("ms-windows-store://downloadsandupdates"); })));
+#else
             var agir = Bouton(prete ? "Installer" : "Chercher", false, delegate { if (maj == null) return; if (prete) maj.Installer(); else maj.Chercher(); });
             if (prete) agir.Pleine(Encre.Magenta);
             lignesReglages.Children.Add(Ligne("Mises à jour", suivi, rang++, agir,
                 Bouton("Automatiques", Reglages.MajAuto, delegate { Reglages.MajAuto = true; if (maj != null) maj.Chercher(); }),
                 Bouton("À la main", !Reglages.MajAuto, delegate { Reglages.MajAuto = false; })));
+#endif
         }
 
         string TexteMaj(EtapeMaj etape, Annonce a)

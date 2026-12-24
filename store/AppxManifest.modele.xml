@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <!-- Le nom et l'éditeur viennent de l'Espace partenaires de Microsoft : voir identite.txt. -->
+  <Identity Name="{NOM}" Publisher="{EDITEUR}" Version="{VERSION}" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>{TITRE}</DisplayName>
+    <PublisherDisplayName>{EDITEUR_AFFICHE}</PublisherDisplayName>
+    <Description>Coupe ton micro Discord pendant que tu dictes dans une autre appli.</Description>
+    <Logo>Icones\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Resources>
+    <Resource Language="fr-FR"/>
+  </Resources>
+  <Applications>
+    <Application Id="Chut" Executable="Chut.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="{TITRE}" Description="Coupe ton micro Discord pendant que tu dictes dans une autre appli." BackgroundColor="transparent" Square150x150Logo="Icones\Square150x150Logo.png" Square44x44Logo="Icones\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Icones\Wide310x150Logo.png" ShortName="Chut"/>
+      </uap:VisualElements>
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="Demarrage.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="ChutAuDemarrage" Enabled="true" DisplayName="{TITRE}"/>
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <!-- Une appli de bureau classique : elle doit appuyer sur une touche et savoir quelles applis utilisent un micro. -->
+    <rescap:Capability Name="runFullTrust"/>
+  </Capabilities>
+</Package>
