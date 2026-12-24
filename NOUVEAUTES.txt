@@ -1,3 +1,7 @@
+4.3.0
+Un vrai installateur, en un seul fichier.
+Chut apparaît dans les applications installées de Windows, pour l'enlever proprement.
+
 4.2.1
 Le lien du bouton Discord n'expire plus.
 Les mises à jour s'installent plus vite.

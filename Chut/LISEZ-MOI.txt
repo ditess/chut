@@ -3,6 +3,8 @@ Coupe ton micro Discord tout seul pendant que tu dictes dans une autre appli, pu
 Claude, ChatGPT, la saisie vocale de Windows, un site dans ton navigateur : tout ce qui ouvre le micro.
 
 INSTALLER (Windows 10 ou 11)
+Le plus simple : l'installateur en un fichier, sur https://github.com/ditess/chut
+Avec ce zip, il fabrique le programme sur ton PC à partir de ses sources :
 1. Extrais tout le zip dans un dossier.
 2. Double-clique sur Installer.cmd.
    Si Windows affiche un avertissement : Informations complémentaires > Exécuter quand même.
@@ -81,4 +83,5 @@ POLICE
 Montserrat, © 2011 The Montserrat Project Authors, licence SIL Open Font 1.1 (src\OFL-Montserrat.txt).
 
 DÉSINSTALLER
-Double-clique sur Desinstaller.cmd, puis retire le raccourci dans Discord.
+Paramètres de Windows > Applications > Applications installées > Chut > Désinstaller.
+Ou double-clique sur Desinstaller.cmd. Puis retire le raccourci dans Discord.

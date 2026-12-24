@@ -37,7 +37,7 @@ namespace Chut
         const int Tranches = 180, Fondus = 9;
         // Autour de la mosaïque, un liseré qui devient transparent : posé sur un pixel, il lisse le bord du ruban.
         const double Lisere = 0.25;
-        const double Demi = 66, Defilement = 0.55, DureeExtinction = 0.75;
+        const double Demi = 66, Defilement = 0.55, DureeOrdinaire = 0.75;
         // Au rythme de l'écran quand on regarde la fenêtre ; 30 images par seconde quand on est ailleurs, en jeu par exemple.
         const double ImageDevant = 0.0055, ImageDerriere = 0.030;
 
@@ -84,6 +84,13 @@ namespace Chut
             SizeChanged += delegate { Cadrer(); Dessiner(); };
         }
 
+        /// <summary>Le temps, en secondes, pour s'éteindre ou se rallumer d'un bout à l'autre.</summary>
+        public double Duree { get { return duree; } set { duree = value; } }
+        double duree = DureeOrdinaire;
+
+        /// <summary>Éteint d'emblée, sans animation.</summary>
+        public void PartirEteint() { extinction = 1; Eteint = true; Dessiner(); }
+
         /// <summary>Éteint : la voix ne passe plus.</summary>
         public bool Eteint { get { return eteinte; } set { eteinte = value; Regler(); } }
 
@@ -129,7 +136,7 @@ namespace Chut
             if (maintenant - precedent < imageEn) return;
             precedent = maintenant;
             double cible = Eteint ? 1 : 0, avant = extinction;
-            extinction = extinction < cible ? Math.Min(cible, extinction + pas / DureeExtinction) : Math.Max(cible, extinction - pas / DureeExtinction);
+            extinction = extinction < cible ? Math.Min(cible, extinction + pas / duree) : Math.Max(cible, extinction - pas / duree);
 
             if (SystemParameters.ClientAreaAnimation) { defile += pas * Defilement * (1 - extinction); phase += pas * (1 - 0.8 * extinction); } else extinction = cible;
             Dessiner();

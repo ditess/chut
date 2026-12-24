@@ -13,7 +13,7 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Chut")]
 [assembly: AssemblyDescription("Coupe ton micro Discord pendant que tu dictes dans une autre appli")]
 [assembly: AssemblyCopyright("© 2026 ditess. Tous droits réservés.")]
-[assembly: AssemblyVersion("4.2.1.0")]
+[assembly: AssemblyVersion("4.3.0.0")]
 
 namespace Chut
 {
@@ -36,6 +36,7 @@ namespace Chut
 
         static void Lancer(string[] args)
         {
+            if (Installation.Demandee(args)) { Installation.Executer(args); return; }
             string nom = @"Local\Chut" + Essai;
             bool premier;
             using (var instance = new Mutex(true, nom + ".Instance", out premier))
@@ -53,6 +54,7 @@ namespace Chut
                 if (demandeArret) return;
 
                 Moteur moteur = null;
+                Installation.InscrireSiEnPlace();
                 Journal.Ouvrir(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "journal.txt"));
                 // Une erreur d'affichage est notée et n'arrête pas Chut ; une erreur grave est notée avant l'arrêt.
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);

@@ -152,11 +152,6 @@ namespace Chut
             return pageEtat;
         }
 
-        static void Cocher(Pilule p, bool oui)
-        {
-            if (oui) p.Pleine(Encre.Bleu); else { p.AuTrait(); p.Background = Encre.Pinceau(Encre.Fond); }
-        }
-
         /// <summary>Un grand titre, une phrase d'aide, et des lignes.</summary>
         static UIElement PageListe(Grid page, GrandTitre titre, string texte, StackPanel lignes)
         {
@@ -241,9 +236,7 @@ namespace Chut
 
             if (couleur.A == 0) contexte.AuTrait(); else contexte.Pleine(couleur);
             contexte.Content = pilule.Length > 24 ? pilule.Substring(0, 23) + "…" : pilule;
-            contexte.Measure(new Size(400, 60));
-            // La première ligne commence après la pilule, la seconde revient au bord : la mise en page de l'affiche.
-            titre.Dire(new[] { haut, bas }, new[] { Math.Round((contexte.DesiredSize.Width - Marge) / 8 + 3) * 8, 0 });
+            titre.DireApres(contexte, Marge, haut, bas);
             if (texte != dernierDetail)
             {
                 dernierDetail = texte;
@@ -252,8 +245,8 @@ namespace Chut
             }
 
             reglage.Visibility = Reglages.DiscordRegle && !moteur.RaccourciMuet ? Visibility.Collapsed : Visibility.Visible;
-            Cocher(seulMicro, !Reglages.Casque);
-            Cocher(aussiCasque, Reglages.Casque);
+            seulMicro.Cocher(!Reglages.Casque);
+            aussiCasque.Cocher(Reglages.Casque);
             pause.ToolTip = moteur.Actif ? "Mettre Chut en pause" : "Relancer Chut";
             ((Path)pause.Content).Data = Geometry.Parse(moteur.Actif ? "M0,0 V14 M8,0 V14" : "M0,0 L11,7 L0,14 Z");
             regle.Montrer(moteur.Historique());

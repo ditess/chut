@@ -12,6 +12,7 @@ if exist "%DEST%\Chut.exe" start "" /wait "%DEST%\Chut.exe" --quitter
 if exist "%LNK%" del "%LNK%"
 if exist "%MENU%" del "%MENU%"
 "%SYS%\reg.exe" delete "HKCU\Software\Chut%CHUT_ESSAI%" /f >nul 2>&1
+"%SYS%\reg.exe" delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Chut%CHUT_ESSAI%" /f >nul 2>&1
 rem Seulement nos fichiers, et le dossier maj ou Chut deplie ses mises a jour.
 if exist "%DEST%\Chut.exe" del "%DEST%\Chut.exe" 2>nul
 if exist "%DEST%\Chut.exe" (

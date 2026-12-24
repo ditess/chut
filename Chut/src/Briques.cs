@@ -81,6 +81,12 @@ namespace Chut
         public Pilule AuTrait() { FontWeight = FontWeights.Normal; return Colorer(Colors.Transparent, Encre.Papier, Encre.Eteint); }
         public Pilule Pleine(Color fond) { FontWeight = FontWeights.Medium; return Colorer(fond, fond == Encre.Bleu ? Encre.Papier : Encre.Fond, fond); }
 
+        /// <summary>L'un des choix possibles : bleu s'il est retenu.</summary>
+        public void Cocher(bool oui)
+        {
+            if (oui) Pleine(Encre.Bleu); else { AuTrait(); Background = Encre.Pinceau(Encre.Fond); }
+        }
+
         Pilule Colorer(Color fond, Color texte, Color bord)
         {
             Background = Encre.Pinceau(fond);
@@ -128,6 +134,13 @@ namespace Chut
         string actuel = "";
 
         public GrandTitre(double corps) { this.corps = corps; }
+
+        /// <summary>La première ligne commence après la pilule, la seconde revient au bord : la mise en page de l'affiche.</summary>
+        public void DireApres(Pilule pilule, double marge, string haut, string bas)
+        {
+            pilule.Measure(new Size(400, 60));
+            Dire(new[] { haut, bas }, new[] { Math.Round((pilule.DesiredSize.Width - marge) / 8 + 3) * 8, 0 });
+        }
 
         /// <param name="retraits">Décalage de chaque ligne vers la droite.</param>
         public void Dire(string[] lignes, double[] retraits)

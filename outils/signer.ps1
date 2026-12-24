@@ -30,4 +30,10 @@ if (-not [IO.File]::ReadAllText("$sources\src\MiseAJour.cs").Contains($rsa.ToXml
 $signature = [Convert]::ToBase64String($rsa.SignData($utf8.GetBytes($texte), 'SHA256'))
 [IO.File]::WriteAllText("$Sortie\version.txt", $texte + "signature=$signature`n", $utf8)
 Copy-Item $zip "$Sortie\Chut.zip" -Force
+
+# L'installateur : le même programme, renommé. C'est ce nom qui lui dit de s'installer.
+$net = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319"; $s = "$sources\src"
+& "$net\csc.exe" -nologo -codepage:65001 -optimize+ -target:winexe "-lib:$net\WPF" -r:UIAutomationClient.dll -r:UIAutomationTypes.dll -r:WindowsBase.dll -r:PresentationCore.dll -r:PresentationFramework.dll -r:System.Xaml.dll -r:System.IO.Compression.dll "-resource:$s\polices.resources,Chut.g.resources" "-win32icon:$s\chut.ico" "-win32manifest:$s\chut.manifest" "-out:$Sortie\Chut.exe" "$s\*.cs" | Out-Host
+if ($LASTEXITCODE) { throw "L'installateur ne se fabrique pas." }
+Move-Item "$Sortie\Chut.exe" "$Sortie\Installer-Chut.exe" -Force
 Write-Output $version
