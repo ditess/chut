@@ -10,7 +10,7 @@ if (-not $version) { throw 'Version introuvable dans Programme.cs' }
 # Des barres / dans les noms : Compress-Archive met des \, que d'autres outils lisent mal.
 $zip = "$Sortie\versions\Chut-$version.zip"
 $flux = [IO.File]::Create($zip); $archive = New-Object IO.Compression.ZipArchive $flux, 'Create'
-$fichiers = @('Installer.cmd', 'Desinstaller.cmd', 'LISEZ-MOI.txt') + (Get-ChildItem "$sources\src" -File | Sort-Object Name | ForEach-Object { "src\$($_.Name)" })
+$fichiers = @('Installer.cmd', 'Desinstaller.cmd', 'LISEZ-MOI.txt', 'LICENCE.txt') + (Get-ChildItem "$sources\src" -File | Sort-Object Name | ForEach-Object { "src\$($_.Name)" })
 foreach ($f in $fichiers) {
   $e = $archive.CreateEntry('Chut/' + $f.Replace('\', '/'), 'Optimal').Open(); $o = [IO.File]::ReadAllBytes("$sources\$f"); $e.Write($o, 0, $o.Length); $e.Dispose()
 }

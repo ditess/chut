@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 // Lecture seule : quels sons de Discord Windows voit-il, et sont-ils coupés ?
 using System; using System.IO;
 namespace Chut { static class LireSon { [MTAThread] static void Main() { var en = (IMMDeviceEnumerator)new MMDeviceEnumerator(); IMMDeviceCollection l; int n, vus = 0; en.EnumAudioEndpoints(0, 1, out l); l.GetCount(out n);

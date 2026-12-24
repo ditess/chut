@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 // L'option casque, de bout en bout, avec un faux Discord qui joue du silence. Le vrai Discord n'est pas touché.
 // Usage : EssaiCasque.exe <Chut.exe> <obs64.exe : dicte> <obs32.exe : micro du faux Discord> <obs32son.exe : son du faux Discord>
 using System; using System.Diagnostics; using System.IO; using System.Runtime.InteropServices; using System.Threading;

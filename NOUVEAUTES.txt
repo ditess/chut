@@ -1,3 +1,7 @@
+4.2.0
+Un bouton Discord, à côté du nom, pour rejoindre le serveur.
+Une licence : Chut est gratuit, mais sa copie est interdite.
+
 4.1.0
 Discord ne passe plus devant ta fenêtre quand tu dictes.
 Au choix : couper ton micro, ou ton micro et ton casque.

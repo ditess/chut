@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 // Joue du silence sur la sortie par défaut, comme Discord en vocal. Usage : FauxSon.exe <secondes>
 using System; using System.Runtime.InteropServices; using System.Threading; using System.Diagnostics;
 [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDE {}

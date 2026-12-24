@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 // Fabrique chut.ico à partir du dessin vectoriel du programme.
 using System.Collections.Generic; using System.Drawing; using System.Drawing.Imaging; using System.IO;
 namespace Chut { static class FabriqueIcone {

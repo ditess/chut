@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 // Essai de bout en bout. Un faux Claude ouvre vraiment le micro, et on note quand la touche est
 // enfoncée puis relâchée en lisant le clavier comme Discord : Raw Input, en arrière-plan.
 // Usage : EssaiComplet.exe <Chut.exe> <FauxClaude.exe> <FauxDiscord.exe> <F12|F24> <complet|endurance|partout>

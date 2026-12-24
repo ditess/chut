@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 using System;
 using System.Drawing;
 using System.IO;
@@ -9,7 +12,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Chut")]
 [assembly: AssemblyProduct("Chut")]
 [assembly: AssemblyDescription("Coupe ton micro Discord pendant que tu dictes dans une autre appli")]
-[assembly: AssemblyVersion("4.1.0.0")]
+[assembly: AssemblyCopyright("© 2026 ditess. Tous droits réservés.")]
+[assembly: AssemblyVersion("4.2.0.0")]
 
 namespace Chut
 {

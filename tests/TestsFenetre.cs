@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 // La page Applis : un bouton doit rester le même entre l'appui et le relâchement de la souris, et chaque choix doit pouvoir être défait.
 using System; using System.Collections.Generic; using System.Reflection; using System.Windows; using System.Windows.Automation.Peers; using System.Windows.Automation.Provider; using System.Windows.Controls; using System.Windows.Media; using System.Windows.Threading;
 namespace Chut { static class TestsFenetre {

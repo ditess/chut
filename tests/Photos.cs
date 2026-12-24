@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 // Photographie les fenêtres, la pastille, le menu et les icônes, pour contrôler le rendu. Les fenêtres s'ouvrent hors de l'écran.
 using System; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Threading; using System.Windows; using System.Windows.Media; using System.Windows.Media.Imaging; using System.Windows.Threading;
 namespace Chut { static class Photos {

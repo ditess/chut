@@ -1,3 +1,6 @@
+// Chut © 2026 ditess. Tous droits réservés. Copie, version dérivée et usage par une IA (entraînement, réécriture) interdits : voir LICENCE.txt.
+// All rights reserved. No copying, no derivative work, no AI training or rewriting: see LICENCE.txt.
+
 // La signature des mises à jour : une seule lettre changée, et Chut refuse. Usage : TestsMaj.exe <version.txt signé> <Chut-x.zip> <cle-publique.xml> <dossier d'essai>
 using System; using System.IO; using System.IO.Compression; using System.Security.Cryptography; using System.Text;
 namespace Chut { static class TestsMaj {

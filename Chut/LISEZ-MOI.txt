@@ -72,6 +72,10 @@ SÉCURITÉ ET VIE PRIVÉE
 - Chut simule une touche du clavier. Certains anti-triche (FACEIT, Vanguard…) peuvent ne pas aimer :
   dans le doute, quitte Chut avant de jouer.
 
+LICENCE
+Chut est gratuit pour ton usage personnel. © 2026 ditess, tous droits réservés : le copier, le republier, en faire
+une version modifiée ou s'en servir pour une IA est interdit. Le détail est dans LICENCE.txt.
+
 POLICE
 Montserrat, © 2011 The Montserrat Project Authors, licence SIL Open Font 1.1 (src\OFL-Montserrat.txt).
 
