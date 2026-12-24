@@ -49,7 +49,8 @@ if exist "%NEUF%\Chut.exe" (
 )
 rmdir "%NEUF%"
 
-"%SYS%\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut($env:LNK); $s.TargetPath=$env:EXE; $s.Save(); $s=$w.CreateShortcut($env:MENU); $s.TargetPath=$env:EXE; $s.Arguments='--reglages'; $s.Save()"
+rem Pour une mise a jour, les raccourcis existent deja (ou la personne les a retires expres) : on n'y touche pas.
+if not defined DISCRET "%SYS%\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut($env:LNK); $s.TargetPath=$env:EXE; $s.Save(); $s=$w.CreateShortcut($env:MENU); $s.TargetPath=$env:EXE; $s.Arguments='--reglages'; $s.Save()"
 if errorlevel 1 echo Chut est installé, mais ne se lancera pas tout seul au démarrage de Windows.
 
 if defined DISCRET (

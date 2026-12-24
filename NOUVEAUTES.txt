@@ -1,3 +1,7 @@
+4.2.1
+Le lien du bouton Discord n'expire plus.
+Les mises à jour s'installent plus vite.
+
 4.2.0
 Un bouton Discord, à côté du nom, pour rejoindre le serveur.
 Les mises à jour arrivent en moins d'une heure, et dès que tu ouvres Chut.
