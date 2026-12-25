@@ -21,14 +21,12 @@ $notes = @(); $lignes = [IO.File]::ReadAllLines("$Projet\NOUVEAUTES.txt")
 if ($lignes[0].Trim() -ne $version) { throw "NOUVEAUTES.txt doit commencer par $version" }
 foreach ($l in $lignes[1..($lignes.Length - 1)]) { if (-not $l.Trim()) { break }; $notes += "note=$($l.Trim())" }
 $empreinte = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-$texte = (@("version=$version", "sha256=$empreinte") + $notes -join "`n") + "`n"
+$lien = [regex]::Match([IO.File]::ReadAllText("$sources\src\Accueil.cs"), 'Invitation = "(https://discord\.gg/[A-Za-z0-9-]+)"').Groups[1].Value
+if (-not $lien) { throw 'Lien Discord introuvable dans Accueil.cs' }
+$texte = (@("version=$version", "sha256=$empreinte", "discord=$lien") + $notes -join "`n") + "`n"
 
-$utf8 = New-Object Text.UTF8Encoding $false
-$cle = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes("$env:USERPROFILE\.chut\cle-publication.bin"), $null, 'CurrentUser')
-$rsa = New-Object Security.Cryptography.RSACryptoServiceProvider; $rsa.PersistKeyInCsp = $false; $rsa.FromXmlString([Text.Encoding]::UTF8.GetString($cle))
-if (-not [IO.File]::ReadAllText("$sources\src\MiseAJour.cs").Contains($rsa.ToXmlString($false))) { throw 'La clé publique inscrite dans Chut ne correspond pas à la clé de signature.' }
-$signature = [Convert]::ToBase64String($rsa.SignData($utf8.GetBytes($texte), 'SHA256'))
-[IO.File]::WriteAllText("$Sortie\version.txt", $texte + "signature=$signature`n", $utf8)
+. "$PSScriptRoot\annonce.ps1"
+Signer-Annonce $texte "$sources\src\MiseAJour.cs" "$Sortie\version.txt"
 Copy-Item $zip "$Sortie\Chut.zip" -Force
 
 # L'installateur : le même programme, renommé. C'est ce nom qui lui dit de s'installer.

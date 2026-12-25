@@ -28,6 +28,7 @@ namespace Chut
         public static Version Actuelle { get { var v = Assembly.GetExecutingAssembly().GetName().Version; return new Version(v.Major, v.Minor, v.Build); } }
         public EtapeMaj Etape { get { return EtapeMaj.JamaisCherche; } }
         public Annonce Annonce { get { return null; } }
+        public string Invitation { get { return null; } }
         public DateTime? Verifiee { get { return null; } }
         public bool EnCours { get { return false; } }
         public void Demarrer() { }

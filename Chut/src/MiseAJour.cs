@@ -10,6 +10,7 @@ using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace Chut
@@ -36,6 +37,7 @@ namespace Chut
         volatile int etape;
         volatile bool demandee, installerVite, arret, reportee;
         volatile Annonce annonce;
+        volatile string invitation;
         long verifieeA;
 
         /// <param name="calme">Vrai si installer maintenant ne gênerait pas : ni dictée, ni jeu, ni fenêtre de Chut sous les yeux.</param>
@@ -54,6 +56,9 @@ namespace Chut
 
         /// <summary>La nouvelle version trouvée, ou null.</summary>
         public Annonce Annonce { get { return annonce; } }
+
+        /// <summary>Le lien Discord reçu avec la dernière annonce, ou null. Il remplace celui inscrit dans Chut, qui a pu mourir depuis.</summary>
+        public string Invitation { get { return invitation; } }
 
         /// <summary>Heure de la dernière recherche réussie, ou null.</summary>
         public DateTime? Verifiee { get { long t = Interlocked.Read(ref verifieeA); return t == 0 ? (DateTime?)null : new DateTime(t); } }
@@ -113,6 +118,7 @@ namespace Chut
             try
             {
                 var a = Annonce.Lire(Telecharger(adresse + "version.txt", AnnonceMax), ClePublique);
+                invitation = a.Discord;
                 if (a.Version <= Actuelle) { annonce = null; return Fini(EtapeMaj.AJour, null); }
                 if (Essais(a.Version) >= EssaisMax) { annonce = a; return Fini(EtapeMaj.Ratee, null); }
                 var archive = Telecharger(adresse + "versions/Chut-" + a.Version + ".zip", ArchiveMax);
@@ -244,6 +250,9 @@ namespace Chut
 
         public Version Version { get; private set; }
         public IList<string> Notes { get; private set; }
+
+        /// <summary>L'invitation vers le serveur, ou null si l'annonce n'en donne pas de valable.</summary>
+        public string Discord { get; private set; }
         string empreinte;
 
         /// <summary>Lit une annonce et vérifie sa signature. Lève une exception si quoi que ce soit cloche.</summary>
@@ -270,6 +279,8 @@ namespace Chut
                 if (nom == "version") a.Version = MiseAJour.Trois(new Version(valeur));
                 else if (nom == "sha256") a.empreinte = valeur;
                 else if (nom == "note") a.Notes.Add(valeur);
+                // Même signée, une ligne ne doit pouvoir ouvrir qu'une invitation Discord.
+                else if (nom == "discord" && Regex.IsMatch(valeur, @"\Ahttps://discord\.gg/[A-Za-z0-9-]{2,64}\z")) a.Discord = valeur;
             }
             if (a.Version == null || a.empreinte == null) throw new InvalidDataException("annonce incomplète");
             return a;

@@ -17,10 +17,13 @@ namespace Chut { static class TestsFenetre {
     var avant = Bouton(w, "Automatique"); Attendre(500);
     Verifie("un clic lent tombe toujours sur le même bouton", avant != null && ReferenceEquals(avant, Bouton(w, "Automatique")));
     foreach (var suite in new[] { "Automatique", "Jamais", "Automatique", "Toujours", "Automatique" }) { Cliquer(Bouton(w, suite)); Verifie("choisir " + suite, Reglages.Appli("essai") == (suite == "Toujours" ? true : suite == "Jamais" ? false : (bool?)null) && Bouton(w, suite) != null); }
+    // Le bouton Discord : le lien de l'appli, ou celui, plus récent, de l'annonce signée.
+    var adresse = typeof(Accueil).GetProperty("AdresseDiscord", Prive); string base_ = (string)adresse.GetValue(w, null); Verifie("lien Discord sans mise à jour : celui de l'appli", base_ == "https://discord.gg/VgssaYAhF6");
     w.Close();
     // Une version est prête : le bouton apparaît. La fenêtre oubliée ne bloque pas l'installation, la fenêtre regardée si.
     var maj = new MiseAJour(delegate { return false; }); var w2 = new Accueil(m, delegate { }, maj) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -3000, Top = 0 }; w2.Show(); Attendre(400);
     var bouton = (Pilule)typeof(Accueil).GetField("nouveaute", Prive).GetValue(w2); var etape = typeof(MiseAJour).GetField("etape", Prive); Verifie("à jour : pas de bouton", bouton.Visibility == Visibility.Collapsed);
+    Verifie("rien de reçu : le lien de l'appli", (string)adresse.GetValue(w2, null) == base_); typeof(MiseAJour).GetField("invitation", Prive).SetValue(maj, "https://discord.gg/nouveau"); Verifie("lien reçu : il remplace celui de l'appli", (string)adresse.GetValue(w2, null) == "https://discord.gg/nouveau");
     etape.SetValue(maj, (int)EtapeMaj.Prete); Attendre(300); Verifie("version prête : le bouton apparaît", bouton.Visibility == Visibility.Visible && bouton.IsEnabled); Cliquer(bouton); Verifie("il demande l'installation", (bool)typeof(MiseAJour).GetField("installerVite", Prive).GetValue(maj));
     etape.SetValue(maj, (int)EtapeMaj.Installe); Attendre(300); Verifie("pendant l'installation : plus cliquable", !bouton.IsEnabled); w2.Close();
     var v = new Vitrine(m, null, delegate { }); Verifie("aucune fenêtre : rien ne bloque", !v.Regardee); typeof(Vitrine).GetField("accueil", Prive).SetValue(v, w2); var quittee = typeof(Vitrine).GetField("quitteeA", Prive); var devant = typeof(Vitrine).GetField("devant", Prive);

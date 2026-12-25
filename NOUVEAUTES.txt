@@ -1,3 +1,6 @@
+4.4.1
+Le bouton Discord ouvre de nouveau le serveur : l'ancien lien ne marchait plus.
+
 4.4.0
 Préparation de la version du Microsoft Store.
 
