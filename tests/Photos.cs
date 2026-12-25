@@ -3,7 +3,8 @@
 
 // Photographie les fenêtres, la pastille, le menu et les icônes, pour contrôler le rendu. Les fenêtres s'ouvrent hors de l'écran.
 using System; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Threading; using System.Windows; using System.Windows.Media; using System.Windows.Media.Imaging; using System.Windows.Threading;
-namespace Chut { static class Photos {
+namespace Chut { class PageMuette : IPageDiscord { public bool Demander() { return true; } public IList<Element> Lire() { return new Element[0]; } public bool Actionner(Element e) { return false; } public bool Fermer() { return false; } }
+ static class Photos {
   static string dossier;
   static void Attendre(int ms) { var f = new DispatcherFrame(); var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) }; t.Tick += delegate { t.Stop(); f.Continue = false; }; t.Start(); Dispatcher.PushFrame(f); }
   static void Prendre(Window w, string nom) { var r = (FrameworkElement)w.Content; var b = new RenderTargetBitmap((int)w.ActualWidth, (int)w.ActualHeight, 96, 96, PixelFormats.Pbgra32); var d = new DrawingVisual(); using (var dc = d.RenderOpen()) { dc.DrawRectangle(w.Background, null, new Rect(0, 0, w.ActualWidth, w.ActualHeight)); dc.DrawRectangle(new VisualBrush(r) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, w.ActualWidth, w.ActualHeight) }, null, new Rect(0, 0, w.ActualWidth, w.ActualHeight)); } b.Render(d); var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(b)); using (var s = File.Create(Path.Combine(dossier, nom + ".png"))) e.Save(s); }
@@ -23,7 +24,7 @@ namespace Chut { static class Photos {
       voir("i1_neuf", delegate(FenetreInstallation w) { }); voir("i2_maj", delegate(FenetreInstallation w) { w.Accueillir(new Version(4, 1, 0), v); }); voir("i3_dejala", delegate(FenetreInstallation w) { w.Accueillir(v, v); w.Ruban.Eteint = false; w.Ruban.Figer(82, 0); });
       voir("i4_encours", delegate(FenetreInstallation w) { w.Ruban.Figer(82, 0.55); }); voir("i5_fini", delegate(FenetreInstallation w) { w.Ruban.Figer(82, 0); w.Finir(true); }); voir("i6_depart", delegate(FenetreInstallation w) { w.Ruban.Figer(82, 0); w.DemanderDepart(); }); voir("i7_adieu", delegate(FenetreInstallation w) { w.DireAdieu(); });
       voir("i8_rate", delegate(FenetreInstallation w) { w.Rater("Un ancien Chut est encore ouvert. Fais un clic droit sur sa bulle près de l'horloge, Quitter, puis réessaie.", delegate { }); }); return; }
-    if (a.Length < 2 || a[1] != "guide") {
+    if (a.Length < 2 || (a[1] != "guide" && a[1] != "auto")) {
       var w = new Accueil(m, delegate { }) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = 0, ShowActivated = false, ShowInTaskbar = false };
       Etat(m, Chut.Etat.Ouvert, null, true); w.Show(); Attendre(1500); Prendre(w, "a1_ouvert");
       Etat(m, Chut.Etat.Coupe, "Google Chrome", true); Mettre(Lire(m, "verificateur"), "constat", (int)Constat.Coupe); Attendre(330); Prendre(w, "a2_transition"); Attendre(1400); Prendre(w, "a3_coupe");
@@ -32,5 +33,7 @@ namespace Chut { static class Photos {
       w.Aller(Page.Applis); Attendre(1500); Prendre(w, "a6_applis"); w.Aller(Page.Reglages); Attendre(1500); Prendre(w, "a7_reglages"); w.Close(); }
     if (a.Length < 2 || a[1] != "accueil") {
       var g = new Guide(m, delegate { }) { Topmost = false, ShowActivated = false, ShowInTaskbar = false }; g.SizeChanged += delegate { g.Left = -4000; g.Top = 0; }; g.Show(); g.Left = -4000;
+      Attendre(900); Prendre(g, "g0_proposer"); foreach (var issue in new[] { Issue.DiscordAbsent, Issue.RegleResteOuvert, Issue.PageInconnue, Issue.AEnregistrer, Issue.Regle }) { typeof(Guide).GetMethod("FinirAuto", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { issue }); Attendre(700); Prendre(g, "g0_" + issue); }
+      var fausse = new PageMuette(); g.OuvrirPage = delegate { return fausse; }; typeof(Guide).GetMethod("LancerAuto", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, null); Attendre(900); Prendre(g, "g0_encours"); ((Avancee)Lire(g, "avancee")).Aller(2); Attendre(300); Prendre(g, "g0_encours2"); if (a.Length > 1 && a[1] == "auto") { g.Close(); return; }
       for (int i = 0; i < 4; i++) { g.Aller(i); if (i == 1) { Attendre(160); Prendre(g, "g_transition"); } Attendre(900); Prendre(g, "g" + (i + 1)); }
       typeof(Guide).GetMethod("Echouer", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, null); Attendre(900); Prendre(g, "g5_echec"); g.Close(); } } } }

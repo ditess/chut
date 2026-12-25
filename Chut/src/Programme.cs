@@ -14,7 +14,7 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("ditess")]
 [assembly: AssemblyDescription("Coupe ton micro Discord pendant que tu dictes dans une autre appli")]
 [assembly: AssemblyCopyright("© 2026 ditess. Tous droits réservés.")]
-[assembly: AssemblyVersion("4.4.1.0")]
+[assembly: AssemblyVersion("4.5.0.0")]
 
 namespace Chut
 {

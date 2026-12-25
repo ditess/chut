@@ -37,9 +37,9 @@ MARCHE AVEC
 Les applis qui ouvrent ton micro pour dicter : assistants IA, saisie vocale, sites dans ton navigateur. Les jeux, les enregistreurs et les applis d'appel sont ignorés d'office, pour ne pas te couper toute une partie.
 
 
-PRÊT EN QUATRE ÉTAPES
+PRÊT EN UN CLIC
 
-Au premier lancement, un guide te montre où cliquer pour ajouter un raccourci dans Discord. C'est à faire une seule fois.
+Au premier lancement, clique sur « J'accepte » : Chut ajoute son raccourci dans Discord à ta place. Tu préfères le faire toi-même ? Un guide te montre où cliquer. C'est à faire une seule fois.
 
 
 TA VOIX RESTE À TOI
@@ -87,7 +87,7 @@ raccourci
 Logo 1:1 : logo-1080.png. Affiche 2:3 : affiche-1440x2160.png.
 
 ## Pourquoi « runFullTrust » (question posée à l'envoi, 500 caractères au plus)
-Classic desktop (WPF) app. Full trust is needed to: (1) list which apps are using a microphone via the Core Audio session API, never opening the microphone; (2) hold one key (F24) with SendInput, which the user bound to Discord's own "Push to Mute" action; (3) read, never click, Discord's microphone button through UI Automation, to confirm the mute worked; (4) mute Discord's output in the Windows volume mixer, only if the user picks this option.
+Classic desktop (WPF) app. Full trust is needed to: (1) list which apps use a microphone via the Core Audio session API, never opening it; (2) hold one key (F24) with SendInput, bound to Discord's "Push to Mute"; (3) read Discord's microphone button through UI Automation, to confirm the mute, and, only after the user clicks "J'accepte", add that one keybind in Discord's Keybinds page; (4) mute Discord's output in the Windows mixer, only if the user picks this option.
 
 ## Notes pour la certification
 Chut needs the free Discord desktop app and a Discord account of your own. No account is needed for Chut itself. The interface is in French.
@@ -95,8 +95,8 @@ Chut needs the free Discord desktop app and a Discord account of your own. No ac
 Quick test without Discord: start Chut from the Start menu. The window opens. "Applis" lists apps that used the microphone, "Réglages" shows the settings, the yellow button pauses Chut, and closing the window leaves an icon near the clock (right-click, "Quitter" to exit).
 
 Full test with Discord:
-1. In Discord: User Settings > Keybinds > Add a Keybind, action "Push to Mute". Click "Record Keybind". Chut's guide ("Régler Discord", step 3) presses F24 for you.
-2. Close Discord's settings: Discord ignores all keybinds while they are open.
+1. Start the Discord desktop app and sign in. In Chut, click "Régler Discord", then "J'accepte, règle-le": Chut opens Discord's Keybinds page, adds "Push to Mute" on F24 and closes the page. Do not touch anything for a few seconds. To do it by hand instead, click "Je préfère le faire moi-même".
+2. Make sure Discord's settings are closed: Discord ignores all keybinds while they are open.
 3. Join any voice channel, alone is fine, with the microphone open.
 4. Open Windows Sound Recorder and start recording. Within a second, Discord's microphone turns red and Chut shows "Discord coupé".
 5. Stop recording: Discord's microphone opens again.

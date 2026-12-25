@@ -8,7 +8,8 @@ Avec ce zip, il fabrique le programme sur ton PC à partir de ses sources :
 1. Extrais tout le zip dans un dossier.
 2. Double-clique sur Installer.cmd.
    Si Windows affiche un avertissement : Informations complémentaires > Exécuter quand même.
-3. Le guide s'ouvre en bas à gauche : quatre étapes, un clic à la fois.
+3. Chut propose de régler Discord : clique sur « J'accepte, règle-le », et ne touche à rien quelques secondes.
+   Tu préfères le faire toi-même, ou ça coince ? Il te montre quoi faire en quatre étapes.
 Les mises à jour se font toutes seules ensuite (voir plus bas).
 
 ENSUITE
@@ -39,8 +40,8 @@ QUELLES APPLIS COUPENT DISCORD ?
 
 SI ÇA NE COUPE PAS
 - Quand la fenêtre de Discord est visible, Chut regarde son bouton micro pour vérifier. S'il reste ouvert, une
-  pastille orange te le dit : le raccourci manque ou a changé. Chut ne clique jamais dans Discord, et ne le fait
-  jamais passer devant. Fenêtre réduite, Discord ne met plus son bouton à jour : il se coupe quand même.
+  pastille orange te le dit : le raccourci manque ou a changé. En dehors du réglage que tu as accepté, Chut ne
+  clique jamais dans Discord et ne le fait jamais passer devant. Fenêtre réduite, Discord ne met plus son bouton à jour : il se coupe quand même.
 - Ferme les paramètres de Discord : il bloque tous les raccourcis tant que cette page est ouverte.
 - Discord doit être en « Détection de la voix », pas en « Appuyer pour parler ».
 - Refais le réglage : ouvre Chut, Réglages, Refaire le réglage.
@@ -64,12 +65,14 @@ SÉCURITÉ ET VIE PRIVÉE
 - Il n'enregistre rien de ce que tu dis. Il ne va sur Internet que pour les mises à jour : il lit deux fichiers
   publics sur GitHub et n'envoie rien. Comme tout site, GitHub voit l'adresse IP de ta connexion.
 - Dans la fenêtre de Discord, il ne lit que les boutons à deux états, pour trouver celui du micro. Jamais
-  tes messages.
+  tes messages. Pendant le réglage automatique, et seulement si tu l'acceptes, il lit aussi les boutons, menus et
+  champs de la page des raccourcis, et y ajoute le sien.
 - Il ne demande pas les droits administrateur.
-- En dehors du guide, il n'appuie sur sa touche que si une autre appli ouvre le micro pendant que Discord
+- En dehors du réglage, il n'appuie sur sa touche que si une autre appli ouvre le micro pendant que Discord
   l'utilise aussi.
 - La touche arrive aussi à la fenêtre devant toi. F24 n'y fait rien ; F12 ouvre les outils de développement
-  des navigateurs. Pour changer : ouvre Chut, Réglages, Refaire le réglage, étape 3.
+  des navigateurs. Pour changer : ouvre Chut, Réglages, Refaire le réglage,
+  « Je préfère le faire moi-même », étape 3.
 - Son journal (%LOCALAPPDATA%\Chut\journal.txt) ne contient que des heures, des états, le nom
   des applis qui utilisent le micro et, en cas de panne, le message d'erreur technique. Il reste sur ton PC.
 - Tout le code est dans le dossier src : l'installateur fabrique le programme à partir de lui.

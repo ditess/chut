@@ -54,7 +54,7 @@ namespace Chut
         {
             try
             {
-                foreach (var fenetre in Fenetres())
+                foreach (var fenetre in Fenetres(discord))
                     foreach (AutomationElement e in Bascules(fenetre))
                         if (e.Cached.Name.IndexOf("raccourci clavier", StringComparison.OrdinalIgnoreCase) >= 0 || e.Cached.Name.IndexOf("keybind", StringComparison.OrdinalIgnoreCase) >= 0) return true;
             }
@@ -88,7 +88,7 @@ namespace Chut
         AutomationElement Chercher()
         {
             var parFenetre = new Dictionary<IntPtr, AutomationElementCollection>();
-            foreach (var fenetre in Fenetres()) parFenetre[fenetre] = Bascules(fenetre);
+            foreach (var fenetre in Fenetres(discord)) parFenetre[fenetre] = Bascules(fenetre);
 
             // Le nom exact d'abord, dans toutes les fenêtres : un appel détaché a aussi des boutons.
             foreach (var f in parFenetre)
@@ -107,7 +107,7 @@ namespace Chut
             return null;
         }
 
-        List<IntPtr> Fenetres()
+        public static List<IntPtr> Fenetres(string[] discord)
         {
             var fenetres = new List<IntPtr>();
             EnumWindows(delegate(IntPtr h, IntPtr inutile)
@@ -125,7 +125,7 @@ namespace Chut
             return fenetres;
         }
 
-        static bool Attendue(Exception e) { return e is ElementNotAvailableException || e is InvalidOperationException || e is COMException || e is TimeoutException || e is ArgumentException; }
+        public static bool Attendue(Exception e) { return e is ElementNotAvailableException || e is InvalidOperationException || e is COMException || e is TimeoutException || e is ArgumentException; }
 
         [StructLayout(LayoutKind.Sequential)] struct RECT { public int Gauche, Haut, Droite, Bas; }
         [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }

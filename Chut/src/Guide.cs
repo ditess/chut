@@ -5,6 +5,7 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -14,7 +15,7 @@ using System.Windows.Threading;
 
 namespace Chut
 {
-    /// <summary>Le guide de réglage de Discord : quatre étapes qui s'ouvrent l'une après l'autre.</summary>
+    /// <summary>Le réglage de Discord : Chut propose de le faire tout seul, ou montre quatre étapes qui s'ouvrent l'une après l'autre.</summary>
     class Guide : FenetreNue
     {
         const int DureeTest = 5, FrappesMax = 120;
@@ -31,12 +32,22 @@ namespace Chut
         int actuelle = -1, reste, frappes;
         Pilule boutonTest;
         TextBlock direct;
+        // Le réglage automatique : la carte qui le propose, puis son avancée.
+        readonly Border carteAuto = new Border { Padding = new Thickness(18, 22, 18, 12), Visibility = Visibility.Collapsed };
+        readonly Grid carteEtapes = new Grid();
+        volatile bool autoAnnule;
+        bool autoEnCours;
+        Avancee avancee;
+
+        /// <summary>Remplacé dans les essais, pour ne pas toucher au vrai Discord.</summary>
+        public Func<IPageDiscord> OuvrirPage;
 
         /// <param name="fini">Appelé quand Discord s'est vraiment coupé.</param>
         public Guide(Moteur moteur, Action fini)
         {
             this.moteur = moteur;
             this.fini = fini;
+            OuvrirPage = delegate { return new PageDiscord(moteur.NomsDiscord, delegate { return Ouvrir(PageRaccourcis); }); };
             Width = 462;
             SizeToContent = SizeToContent.Height;
             Topmost = true; // reste visible pendant que tu cliques dans Discord
@@ -53,14 +64,14 @@ namespace Chut
             var liste = new StackPanel();
             string[] noms = { "Ajoute", "Choisis", "Enregistre", "Teste" };
             for (int i = 0; i < 4; i++) liste.Children.Add(etapes[i] = new Etape(noms[i], i < 3, Aller, i));
-            var dessus = new Grid();
+            var dessus = carteEtapes;
             dessus.Children.Add(liste);
             compteur.HorizontalAlignment = HorizontalAlignment.Right;
             compteur.VerticalAlignment = VerticalAlignment.Top;
             compteur.Margin = new Thickness(0, 6, 20, 0);
             compteur.RenderTransform = glisseCompteur;
             dessus.Children.Add(compteur);
-            pile.Children.Add(new Border { Margin = new Thickness(12, 0, 12, 14), BorderBrush = Encre.Pinceau(Encre.Filet), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(26), Child = dessus });
+            pile.Children.Add(new Border { Margin = new Thickness(12, 0, 12, 14), BorderBrush = Encre.Pinceau(Encre.Filet), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(26), Child = new Grid { Children = { dessus, carteAuto } } });
             Content = pile;
 
             frappe.Tick += delegate { Frapper(); };
@@ -69,13 +80,14 @@ namespace Chut
             Closed += delegate { Arreter(); };
             // En bas à gauche : c'est là que la fenêtre cache le moins les boutons de Discord.
             SizeChanged += delegate { Left = SystemParameters.WorkArea.Left + 12; Top = Math.Max(SystemParameters.WorkArea.Top, SystemParameters.WorkArea.Bottom - ActualHeight - 12); };
-            Loaded += delegate { if (actuelle < 0) Aller(0); };
+            Loaded += delegate { if (actuelle < 0 && carteAuto.Child == null) Proposer(); };
         }
 
         static DispatcherTimer Minuteur(int ms) { return new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) }; }
 
         void Arreter()
         {
+            autoAnnule = true;
             frappe.Stop();
             decompte.Stop();
             veille.Stop();
@@ -84,6 +96,8 @@ namespace Chut
         public void Aller(int n)
         {
             Arreter();
+            carteAuto.Visibility = Visibility.Collapsed;
+            carteEtapes.Visibility = Visibility.Visible;
             FrameworkElement contenu = n == 0 ? Ajouter() : n == 1 ? Choisir() : n == 2 ? Enregistrer() : Tester(false);
             if (n == 3) MontrerVocal();
             Ouvrir(n, contenu);
@@ -97,6 +111,91 @@ namespace Chut
             compteur.Valeur = n + 1;
             Allure.Animer(glisseCompteur, TranslateTransform.YProperty, n * Etape.Hauteur, 460, 0, Allure.Pose);
             actuelle = n;
+        }
+
+        // ---- Le réglage automatique ----
+
+        void Montrer(string titre, params FrameworkElement[] elements)
+        {
+            var p = new StackPanel { Width = Contenu };
+            p.Children.Add(new TextBlock { Text = titre.ToUpper(), FontSize = 33, FontWeight = FontWeights.Medium, LineHeight = 37, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
+            foreach (var e in elements) { if (e.Margin == new Thickness(0)) e.Margin = new Thickness(0, 0, 0, 16); p.Children.Add(e); }
+            carteAuto.Child = p;
+            carteAuto.Visibility = Visibility.Visible;
+            carteEtapes.Visibility = Visibility.Collapsed;
+            if (Allure.Anime) p.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280)));
+        }
+
+        public void Proposer()
+        {
+            Arreter();
+            Montrer("On règle Discord ?",
+                Allure.Texte("Pour couper ton micro, Chut a besoin d'un raccourci dans Discord. Il peut l'ajouter à ta place, en quelques secondes.", 15.5, Encre.Gris),
+                Point("Il ouvre les paramètres de Discord et y ajoute « Appuyer-pour-rendre-muet » sur la touche " + moteur.Touche.Nom + "."),
+                Point("Il ne touche pas à tes autres raccourcis, et ne lit pas tes messages.", 18),
+                Bouton("J'accepte, règle-le", true, LancerAuto),
+                Lien("Je préfère le faire moi-même", delegate { Aller(0); }));
+        }
+
+        void LancerAuto()
+        {
+            if (autoEnCours) return;
+            autoEnCours = true;
+            autoAnnule = false;
+            avancee = new Avancee("Ouvrir Discord", "Ajouter le raccourci", "Enregistrer " + moteur.Touche.Nom, "Vérifier");
+            Montrer("Ne touche à rien", Allure.Texte("Discord va passer devant, c'est normal.", 15.5, Encre.Gris), avancee, Bouton("Arrêter", false, delegate { autoAnnule = true; }));
+            var page = OuvrirPage();
+            string touche = moteur.Touche.Nom;
+            new Thread(delegate()
+            {
+                var issue = Issue.PageInconnue;
+                try { issue = new ReglageAuto(page, touche, moteur.Frapper, Thread.Sleep, delegate { return autoAnnule; }, delegate(PasAuto pas) { Dispatcher.BeginInvoke(new Action(delegate { avancee.Aller((int)pas); })); }).Faire(); }
+                // Un Discord inattendu ne doit pas laisser la personne en plan : le guide prend la suite.
+                catch (Exception e) { Journal.Ecrire("réglage automatique en panne : " + e.Message); }
+                Journal.Ecrire("réglage automatique de Discord : " + issue);
+                Dispatcher.BeginInvoke(new Action(delegate { autoEnCours = false; if (IsLoaded) FinirAuto(issue); }));
+            }) { IsBackground = true, Name = "Chut réglage" }.Start();
+        }
+
+        void FinirAuto(Issue issue)
+        {
+            Activate();
+            switch (issue)
+            {
+                case Issue.Regle: case Issue.DejaRegle: EssayerAuto(); break;
+                case Issue.RegleResteOuvert:
+                    Montrer("Presque fini", Allure.Texte(moteur.Touche.Nom + " est bien enregistré. Ferme les paramètres de Discord : ouverts, ils bloquent tous les raccourcis.", 15.5, Encre.Gris), Bouton("C'est fermé", true, EssayerAuto));
+                    break;
+                case Issue.DiscordAbsent:
+                    Montrer("Discord dort", Allure.Texte("Il ne s'est pas ouvert. Lance-le, connecte-toi, puis réessaie.", 15.5, Encre.Gris), Bouton("Réessayer", true, LancerAuto), Lien("Je préfère le faire moi-même", delegate { Aller(0); }));
+                    break;
+                case Issue.Annule: Proposer(); break;
+                // Ce qui est déjà fait dans Discord reste fait : la personne reprend au bon endroit.
+                case Issue.AChoisir: Reprendre(1); break;
+                case Issue.AEnregistrer: Reprendre(2); break;
+                default: Reprendre(0); break;
+            }
+        }
+
+        void Reprendre(int etape)
+        {
+            Montrer("À toi de finir", Allure.Texte(etape == 0 ? "Chut n'a pas reconnu la page de Discord. Pas grave, ça se fait en quatre petites étapes." : "Chut a commencé, mais Discord n'a pas suivi jusqu'au bout. Il te reste " + (etape == 1 ? "trois petites étapes." : "deux petites étapes."), 15.5, Encre.Gris), Bouton("Montre-moi", true, delegate { Aller(etape); }));
+        }
+
+        // En vocal, une vraie coupure d'une seconde et demie le prouve. Hors vocal, il n'y a pas de micro à couper.
+        void EssayerAuto()
+        {
+            if (!moteur.DiscordEnVocal || moteur.BoutonMuet == true) { FeliciterAuto(false); return; }
+            moteur.CouperPendant(1500);
+            var fin = Minuteur(1200);
+            fin.Tick += delegate { fin.Stop(); if (moteur.Constat == Constat.PasCoupe) { actuelle = 3; Echouer(); } else FeliciterAuto(moteur.Constat == Constat.Coupe); };
+            fin.Start();
+        }
+
+        void FeliciterAuto(bool prouve)
+        {
+            Reglages.DiscordRegle = true;
+            Montrer("C'est réglé", Allure.Texte(prouve ? "Discord vient de se couper puis de se rouvrir : tout marche. Tu peux dicter." : "Va dans un salon vocal et dicte comme d'habitude : ton micro Discord se coupera tout seul.", 15.5, Encre.Gris), Bouton("Terminer", true, Reussir));
         }
 
         // ---- Les quatre étapes ----
@@ -142,7 +241,7 @@ namespace Chut
                     Point("Ses paramètres sont fermés. Ouverts sur la page des raccourcis, ils les bloquent tous."),
                     Point("La ligne « Appuyer-pour-rendre-muet » affiche exactement " + moteur.Touche.Nom + ", et elle est activée."),
                     Point("Dans Voix et vidéo, tu es en « Détection de la voix », pas en « Appuyer pour parler »."),
-                    direct, boutonTest, Bouton("Recommencer", false, delegate { Aller(0); }),
+                    direct, boutonTest, Bouton("Recommencer", false, Proposer),
                     Journal.Chemin == null ? null : Lien("Ouvrir le journal de Chut", delegate { Ouvrir(Journal.Chemin); }));
             }
             return Pile(
@@ -209,6 +308,8 @@ namespace Chut
 
         void Echouer()
         {
+            carteAuto.Visibility = Visibility.Collapsed;
+            carteEtapes.Visibility = Visibility.Visible;
             var contenu = Tester(true);
             MontrerVocal();
             Ouvrir(3, contenu);
@@ -252,9 +353,9 @@ namespace Chut
             return t;
         }
 
-        static FrameworkElement Point(string texte)
+        static FrameworkElement Point(string texte, double apres = 9)
         {
-            var g = new DockPanel { Margin = new Thickness(0, 0, 0, 9) };
+            var g = new DockPanel { Margin = new Thickness(0, 0, 0, apres) };
             var rond = new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(3.5), Background = Encre.Pinceau(Encre.Jaune), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 11, 0) };
             DockPanel.SetDock(rond, Dock.Left);
             g.Children.Add(rond);
@@ -277,6 +378,36 @@ namespace Chut
             l.MouseLeave += delegate { l.Foreground = Encre.Pinceau(Encre.Gris); };
             l.Click += delegate { action(); };
             return new TextBlock(l) { FontSize = 13.5, Margin = new Thickness(0, 5, 0, 2), HorizontalAlignment = HorizontalAlignment.Center };
+        }
+    }
+
+    /// <summary>L'avancée du réglage automatique : une ligne par étape, avec un rond qui passe au jaune puis au vert.</summary>
+    class Avancee : StackPanel
+    {
+        readonly Border[] ronds;
+        readonly TextBlock[] textes;
+
+        public Avancee(params string[] noms)
+        {
+            ronds = new Border[noms.Length];
+            textes = new TextBlock[noms.Length];
+            for (int i = 0; i < noms.Length; i++)
+            {
+                var ligne = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
+                ligne.Children.Add(ronds[i] = new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(6), Margin = new Thickness(2, 0, 14, 6), VerticalAlignment = VerticalAlignment.Center });
+                ligne.Children.Add(textes[i] = Allure.Texte(noms[i], 17, Encre.Gris));
+                Children.Add(ligne);
+            }
+            Aller(0);
+        }
+
+        public void Aller(int n)
+        {
+            for (int i = 0; i < ronds.Length; i++)
+            {
+                ronds[i].Background = Encre.Pinceau(i < n ? Encre.Vert : i == n ? Encre.Jaune : Encre.Eteint);
+                textes[i].Foreground = Encre.Pinceau(i == n ? Encre.Papier : Encre.Gris);
+            }
         }
     }
 

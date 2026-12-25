@@ -94,10 +94,19 @@ namespace Chut
 
         public bool EstEnfoncee(Touche t) { return (GetAsyncKeyState(t.Code) & 0x8000) != 0; }
 
-        public void Envoyer(Touche t, bool enfoncer)
+        public void Envoyer(Touche t, bool enfoncer) { Envoyer(t.Code, t.Scan, enfoncer); }
+
+        /// <summary>Un appui bref sur une touche ordinaire.</summary>
+        public static void Frapper(ushort code, ushort scan)
+        {
+            Envoyer(code, scan, true);
+            Envoyer(code, scan, false);
+        }
+
+        static void Envoyer(ushort code, ushort scan, bool enfoncer)
         {
             var e = new INPUT { type = Clavier };
-            e.u.ki = new KEYBDINPUT { wVk = t.Code, wScan = t.Scan, dwFlags = enfoncer ? 0 : Relachement };
+            e.u.ki = new KEYBDINPUT { wVk = code, wScan = scan, dwFlags = enfoncer ? 0 : Relachement };
             SendInput(1, new[] { e }, Marshal.SizeOf(typeof(INPUT)));
         }
 

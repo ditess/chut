@@ -1,3 +1,6 @@
+4.5.0
+Chut règle Discord à ta place : clique sur « J'accepte », et c'est fait.
+
 4.4.1
 Le bouton Discord ouvre de nouveau le serveur : l'ancien lien ne marchait plus.
 

@@ -4,7 +4,7 @@ Coupe ton micro Discord tout seul pendant que tu dictes dans une autre appli, pu
 
 ## [Télécharger l'installateur](https://github.com/ditess/chut/raw/main/Installer-Chut.exe)
 
-Un seul fichier : double-clique dessus, clique sur Installer, puis suis le guide pour régler Discord. Quatre étapes, une seule fois. Les mises à jour se font ensuite toutes seules.
+Un seul fichier : double-clique dessus, clique sur Installer, puis sur « J'accepte » : Chut règle Discord à ta place, une seule fois. Les mises à jour se font ensuite toutes seules.
 
 Windows peut afficher « Windows a protégé votre ordinateur », parce que le fichier n'a pas de certificat payant : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
 

@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Faux Discord</title>
+<!-- Une imitation de la page des raccourcis de Discord, pour essayer le réglage automatique sans toucher au vrai. ?en : en anglais. ?reste : avec des lignes déjà là. ?sourd : n'attrape jamais la touche. -->
+<style>body{font:15px sans-serif;background:#222;color:#eee;margin:0;padding:50px 40px}.l{display:flex;gap:12px;align-items:center;margin:0 0 70px;position:relative}.l>div,.l>button{padding:10px;border:1px solid #666;background:#333;color:#eee}input{padding:10px;width:120px}.l .c{height:1px;padding:0;border:0;width:280px;opacity:0;display:block}.s{position:absolute;right:0;top:-22px}[role=listbox]{position:absolute;top:44px;left:0;background:#111;z-index:9;width:300px}[role=option]{padding:8px}</style>
+<div id="app"></div>
+<script>
+const q=location.search,en=q.includes('en'),T=(a,b)=>en?b:a;let ouverte=true,menu=null,ecoute=null;
+const actions=[T('Non assigné','Unassigned'),T('Appuyer-pour-parler (Normal)','Push to Talk (Normal)'),T('Appuyer-pour-parler (Priorité)','Push to Talk (Priority)'),T('Appuyer-pour-rendre-muet','Push to Mute'),T('Priorité de la détection de la voix','Voice Activity Priority'),T('Rendre muet','Toggle Mute')];
+const lignes=q.includes('reste')?[{a:T("Activer le partage d'écran",'Toggle Go Live'),c:'ALT + F9',on:true},{a:actions[0],c:'',on:true}]:[];
+function el(t,p,...k){const e=document.createElement(t);for(const x in p)x.startsWith('on')?e[x]=p[x]:e.setAttribute(x,p[x]);e.append(...k);return e}
+function dessine(){const app=document.getElementById('app');app.textContent='';
+ if(!ouverte){app.append(el('button',{'aria-pressed':'false','aria-label':T('Rendre muet','Mute')},'micro'),el('input',{'aria-label':'message',value:'brouillon privé'}));return}
+ app.append(el('div',{},el('button',{onclick:()=>{document.title='CROIX CLIQUEE'}},T('Maximiser','Maximize')),el('button',{'aria-label':T('Fermer','Close'),onclick:()=>{document.title='CROIX CLIQUEE'}},'x'),el('button',{},'Un ami')));
+ const app0=app,dlg=el('div',{role:'dialog','aria-label':'parametres'});app0.append(dlg);{const app=dlg;app.append(el('button',{'aria-label':T('Fermer','Close'),onclick:()=>{ouverte=false;dessine()}},'x'),el('p',{},el('button',{onclick:()=>{lignes.push({a:actions[0],c:'',on:true});dessine()}},T('Ajouter un raccourci clavier','Add a Keybind'))));
+ lignes.forEach((l,i)=>{const d=el('div',{class:'l'},
+  el('div',{style:'width:300px',onclick:()=>{menu=menu===i?null:i;dessine()}},l.a,el('input',{class:'c',role:'combobox','aria-haspopup':'listbox','aria-expanded':String(menu===i),'aria-label':T('Action du raccourci clavier','Keybind Action'),value:l.a,readonly:''})),
+  el('input',{readonly:'',value:l.c,'aria-label':T('Aucun raccourci clavier','No Keybind Set')}),
+  el('button',{onclick:()=>{ecoute=ecoute===i?null:i;dessine()}},ecoute===i?T("Arrêter l'enregistrement",'Stop Recording'):l.c?T('Modifier le raccourci clavier','Edit Keybind'):T('Enregistrer le raccourci clavier','Record Keybind')),
+  el('div',{class:'s',role:'switch',tabindex:0,'aria-checked':String(l.on),'aria-label':(l.on?T('Désactiver le raccourci clavier ','Disable keybind '):T('Activer le raccourci clavier ','Enable keybind '))+l.a,onclick:()=>{l.on=!l.on;dessine()}},'o'));
+  if(menu===i)d.append(el('div',{role:'listbox'},...actions.map(a=>el('div',{role:'option','aria-selected':String(a===l.a),onclick:e=>{e.stopPropagation();l.a=a;menu=null;dessine()}},a))));app.append(d)})}}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(ecoute!==null)ecoute=null;else if(menu!==null)menu=null;else ouverte=false;dessine();e.preventDefault()}
+ else if(ecoute!==null&&!q.includes('sourd')){lignes[ecoute].c=e.key.toUpperCase();ecoute=null;dessine();e.preventDefault()}});
+dessine();
+</script></html>

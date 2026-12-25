@@ -66,12 +66,16 @@ namespace Chut
         public Moteur(IEnumerable<string> seulement, IEnumerable<string> discord, Touche touche, long plafondMs)
         {
             this.touche = touche;
+            NomsDiscord = new List<string>(discord).ToArray();
             applis = new Applis(Reglages.Appli, File.Exists, plafondMs);
             micro = new SurveillantMicro(seulement, discord, reveil);
             verificateur = new Verificateur(discord, reveil);
             casque = new Casque(discord);
             boucle = new Thread(Boucler) { IsBackground = true, Name = "Chut" };
         }
+
+        /// <summary>Débuts de noms acceptés pour le programme Discord.</summary>
+        public string[] NomsDiscord { get; private set; }
 
         /// <summary>Discord utilise un micro : on est dans un salon vocal ou un appel.</summary>
         public bool DiscordEnVocal { get { return discordEnVocal; } }
