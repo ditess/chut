@@ -14,7 +14,7 @@ function dessine(){const app=document.getElementById('app');app.textContent='';
  lignes.forEach((l,i)=>{const d=el('div',{class:'l'},
   el('div',{style:'width:300px',onclick:()=>{menu=menu===i?null:i;dessine()}},l.a,el('input',{class:'c',role:'combobox','aria-haspopup':'listbox','aria-expanded':String(menu===i),'aria-label':T('Action du raccourci clavier','Keybind Action'),value:l.a,readonly:''})),
   el('input',{readonly:'',value:l.c,'aria-label':T('Aucun raccourci clavier','No Keybind Set')}),
-  el('button',{onclick:()=>{ecoute=ecoute===i?null:i;dessine()}},ecoute===i?T("Arrêter l'enregistrement",'Stop Recording'):l.c?T('Modifier le raccourci clavier','Edit Keybind'):T('Enregistrer le raccourci clavier','Record Keybind')),
+  el('button',{onclick:()=>{ecoute=ecoute===i?null:i;dessine()}},ecoute===i?T("Arrêter la saisie",'Stop Recording'):l.c?T('Modifier le raccourci clavier','Edit Keybind'):T('Enregistrer le raccourci clavier','Record Keybind')),
   el('div',{class:'s',role:'switch',tabindex:0,'aria-checked':String(l.on),'aria-label':(l.on?T('Désactiver le raccourci clavier ','Disable keybind '):T('Activer le raccourci clavier ','Enable keybind '))+l.a,onclick:()=>{l.on=!l.on;dessine()}},'o'));
   if(menu===i)d.append(el('div',{role:'listbox'},...actions.map(a=>el('div',{role:'option','aria-selected':String(a===l.a),onclick:e=>{e.stopPropagation();l.a=a;menu=null;dessine()}},a))));app.append(d)})}}
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(ecoute!==null)ecoute=null;else if(menu!==null)menu=null;else ouverte=false;dessine();e.preventDefault()}

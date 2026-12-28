@@ -35,9 +35,15 @@ namespace Chut
         // Le réglage automatique : la carte qui le propose, puis son avancée.
         readonly Border carteAuto = new Border { Padding = new Thickness(18, 22, 18, 12), Visibility = Visibility.Collapsed };
         readonly Grid carteEtapes = new Grid();
-        volatile bool autoAnnule;
-        bool autoEnCours;
+        // Un essai par clic sur « J'accepte ». Abandonné, il s'arrête tout seul et son résultat ne compte plus.
+        class Essai { public volatile bool Abandonne; public PasAuto Pas; public int? VuA; }
+        Essai essai;
+        readonly DispatcherTimer garde = Minuteur(500);
         Avancee avancee;
+        Action surveiller;
+
+        /// <summary>Discord est là mais sa page ne vient pas, parfois parce que Windows met un temps fou à la lire : passé ce délai, on montre les étapes. Plus court dans les essais.</summary>
+        public int GardeMs = 20000;
 
         /// <summary>Remplacé dans les essais, pour ne pas toucher au vrai Discord.</summary>
         public Func<IPageDiscord> OuvrirPage;
@@ -77,6 +83,7 @@ namespace Chut
             frappe.Tick += delegate { Frapper(); };
             decompte.Tick += delegate { if (--reste > 0) boutonTest.Content = "Regarde Discord… " + reste; else Conclure(); };
             veille.Tick += delegate { MontrerVocal(); };
+            garde.Tick += delegate { surveiller(); };
             Closed += delegate { Arreter(); };
             // En bas à gauche : c'est là que la fenêtre cache le moins les boutons de Discord.
             SizeChanged += delegate { Left = SystemParameters.WorkArea.Left + 12; Top = Math.Max(SystemParameters.WorkArea.Top, SystemParameters.WorkArea.Bottom - ActualHeight - 12); };
@@ -87,7 +94,9 @@ namespace Chut
 
         void Arreter()
         {
-            autoAnnule = true;
+            if (essai != null) essai.Abandonne = true;
+            essai = null;
+            garde.Stop();
             frappe.Stop();
             decompte.Stop();
             veille.Stop();
@@ -139,26 +148,35 @@ namespace Chut
 
         void LancerAuto()
         {
-            if (autoEnCours) return;
-            autoEnCours = true;
-            autoAnnule = false;
+            Arreter();
+            var e = essai = new Essai();
             avancee = new Avancee("Ouvrir Discord", "Ajouter le raccourci", "Enregistrer " + moteur.Touche.Nom, "Vérifier");
-            Montrer("Ne touche à rien", Allure.Texte("Discord va passer devant, c'est normal.", 15.5, Encre.Gris), avancee, Bouton("Arrêter", false, delegate { autoAnnule = true; }));
+            Montrer("Ne touche à rien", Allure.Texte("Discord va passer devant, c'est normal.", 15.5, Encre.Gris), avancee, Bouton("Montre-moi les étapes", false, delegate { Aller(e.Pas <= PasAuto.Ajoute ? 0 : (int)e.Pas); }));
             var page = OuvrirPage();
+            surveiller = delegate
+            {
+                if (e.VuA == null && page.Visible) e.VuA = Environment.TickCount;
+                if (e.Pas == PasAuto.Ouvre && e.VuA != null && unchecked(Environment.TickCount - e.VuA.Value) >= GardeMs) { Journal.Ecrire("réglage automatique de Discord : lecture trop longue"); FinirAuto(Issue.PageInconnue); }
+            };
+            garde.Start();
             string touche = moteur.Touche.Nom;
             new Thread(delegate()
             {
                 var issue = Issue.PageInconnue;
-                try { issue = new ReglageAuto(page, touche, moteur.Frapper, Thread.Sleep, delegate { return autoAnnule; }, delegate(PasAuto pas) { Dispatcher.BeginInvoke(new Action(delegate { avancee.Aller((int)pas); })); }).Faire(); }
+                try { issue = new ReglageAuto(page, touche, moteur.Frapper, Thread.Sleep, delegate { return Environment.TickCount; }, delegate { return e.Abandonne; }, delegate(PasAuto pas) { Dispatcher.BeginInvoke(new Action(delegate { e.Pas = pas; if (essai == e) avancee.Aller((int)pas); })); }).Faire(); }
                 // Un Discord inattendu ne doit pas laisser la personne en plan : le guide prend la suite.
-                catch (Exception e) { Journal.Ecrire("réglage automatique en panne : " + e.Message); }
+                catch (Exception x) { Journal.Ecrire("réglage automatique en panne : " + x.Message); }
                 Journal.Ecrire("réglage automatique de Discord : " + issue);
-                Dispatcher.BeginInvoke(new Action(delegate { autoEnCours = false; if (IsLoaded) FinirAuto(issue); }));
+                Dispatcher.BeginInvoke(new Action(delegate { if (essai == e) FinirAuto(issue); }));
+                if (issue == Issue.Regle || issue == Issue.DejaRegle || issue == Issue.Annule) return;
+                try { Journal.Ecrire("ce que Chut voyait de Discord : " + page.Resume()); }
+                catch (Exception x) { Journal.Ecrire("Discord illisible : " + x.Message); }
             }) { IsBackground = true, Name = "Chut réglage" }.Start();
         }
 
         void FinirAuto(Issue issue)
         {
+            Arreter();
             Activate();
             switch (issue)
             {
@@ -169,7 +187,6 @@ namespace Chut
                 case Issue.DiscordAbsent:
                     Montrer("Discord dort", Allure.Texte("Il ne s'est pas ouvert. Lance-le, connecte-toi, puis réessaie.", 15.5, Encre.Gris), Bouton("Réessayer", true, LancerAuto), Lien("Je préfère le faire moi-même", delegate { Aller(0); }));
                     break;
-                case Issue.Annule: Proposer(); break;
                 // Ce qui est déjà fait dans Discord reste fait : la personne reprend au bon endroit.
                 case Issue.AChoisir: Reprendre(1); break;
                 case Issue.AEnregistrer: Reprendre(2); break;

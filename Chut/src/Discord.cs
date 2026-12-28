@@ -107,14 +107,45 @@ namespace Chut
             return null;
         }
 
-        public static List<IntPtr> Fenetres(string[] discord)
+        /// <summary>Les fenêtres du Discord que Chut connaît bien, même cachées.</summary>
+        public static List<IntPtr> Fenetres(string[] discord) { return Celles(discord, delegate(IntPtr h) { return Classe(h) == "Chrome_WidgetWin_1"; }); }
+
+        /// <summary>
+        /// Les grandes fenêtres que Discord montre à l'écran, de n'importe quelle sorte : fin 2026, Discord a commencé à changer d'appli, et la nouvelle (« Phoenix ») a une autre fenêtre.
+        /// La petite fenêtre de démarrage ne compte pas.
+        /// </summary>
+        public static List<IntPtr> Grandes(string[] discord)
+        {
+            const int LargeurMin = 500, HauteurMin = 300;
+            return Celles(discord, delegate(IntPtr h)
+            {
+                RECT r;
+                if (!IsWindowVisible(h) || IsIconic(h) || !GetWindowRect(h, out r)) return false;
+                double echelle = Echelle(h);
+                return r.Droite - r.Gauche >= LargeurMin * echelle && r.Bas - r.Haut >= HauteurMin * echelle;
+            });
+        }
+
+        public static string Classe(IntPtr fenetre)
+        {
+            var classe = new StringBuilder(64);
+            GetClassName(fenetre, classe, classe.Capacity);
+            return classe.ToString();
+        }
+
+        // GetDpiForWindow n'existe que depuis Windows 10.
+        static double Echelle(IntPtr h)
+        {
+            try { return Math.Max(1, GetDpiForWindow(h) / 96.0); }
+            catch (EntryPointNotFoundException) { return 1; }
+        }
+
+        static List<IntPtr> Celles(string[] discord, Predicate<IntPtr> voulue)
         {
             var fenetres = new List<IntPtr>();
             EnumWindows(delegate(IntPtr h, IntPtr inutile)
             {
-                var classe = new StringBuilder(64);
-                GetClassName(h, classe, classe.Capacity);
-                if (classe.ToString() != "Chrome_WidgetWin_1") return true;
+                if (!voulue(h)) return true;
                 uint pid;
                 GetWindowThreadProcessId(h, out pid);
                 string nom = System.IO.Path.GetFileNameWithoutExtension(SurveillantMicro.CheminDuProcessus(pid));
@@ -131,6 +162,7 @@ namespace Chut
         [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
         [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
         [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint lien);

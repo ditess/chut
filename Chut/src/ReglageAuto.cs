@@ -29,8 +29,12 @@ namespace Chut
     {
         /// <summary>Demande à Discord d'ouvrir sa page. Faux : Discord n'est pas installé.</summary>
         bool Demander();
+        /// <summary>Discord montre une vraie fenêtre, qu'on sache la lire ou non.</summary>
+        bool Visible { get; }
         /// <summary>Ce que montre la page. Null : Discord n'a pas de fenêtre.</summary>
         IList<Element> Lire();
+        /// <summary>Pour le journal, quand ça échoue : des nombres et des sortes de fenêtres, jamais un nom lu dans Discord.</summary>
+        string Resume();
         bool Actionner(Element e);
         /// <summary>Le dernier recours, au clavier, quand la page n'a pas de croix.</summary>
         bool Fermer();
@@ -65,7 +69,7 @@ namespace Chut
         static readonly string[] Vide = { "non assigne", "unassigned" };
         static readonly string[] Libres = { "enregistrer le raccourci", "record keybind" };
         static readonly string[] Occupes = { "modifier", "edit keybind" };
-        static readonly string[] Arrets = { "arreter l'enregistrement", "stop recording" };
+        static readonly string[] Arrets = { "arreter l'enregistrement", "arreter la saisie", "stop recording" };
         public static readonly string[] Croix = { "fermer", "close" };
         static readonly string[] Voisins = { "maximiser", "agrandir", "restaurer", "maximize", "restore" };
 
@@ -73,6 +77,7 @@ namespace Chut
         readonly string touche;
         readonly Action frapper;
         readonly Action<int> dormir;
+        readonly Func<int> horloge;
         readonly Func<bool> annule;
         readonly Action<PasAuto> avance;
 
@@ -84,12 +89,14 @@ namespace Chut
         }
 
         /// <param name="frapper">Appuie brièvement sur la touche de Chut.</param>
-        public ReglageAuto(IPageDiscord page, string touche, Action frapper, Action<int> dormir, Func<bool> annule, Action<PasAuto> avance)
+        /// <param name="horloge">En millisecondes. Lire Discord peut prendre des secondes sur un PC lent : compter seulement les pauses ferait attendre des minutes.</param>
+        public ReglageAuto(IPageDiscord page, string touche, Action frapper, Action<int> dormir, Func<int> horloge, Func<bool> annule, Action<PasAuto> avance)
         {
             this.page = page;
             this.touche = Simple(touche);
             this.frapper = frapper;
             this.dormir = dormir;
+            this.horloge = horloge;
             this.annule = annule;
             this.avance = avance;
         }
@@ -99,21 +106,21 @@ namespace Chut
             avance(PasAuto.Ouvre);
             if (annule()) return Issue.Annule;
             if (!page.Demander()) return Issue.DiscordAbsent;
-            bool vu = page.Lire() != null;
+            int debut = horloge(), demandee = debut;
+            int? vu = null;
             Element ajouter = null;
-            // Un Discord qui démarre oublie parfois la page demandée : on la redemande.
-            for (int reste = vu ? OuvertureMs : DemarrageMs; ajouter == null && reste > 0 && !annule(); reste -= RedemanderMs)
+            while (!annule())
             {
-                Attendre(RedemanderMs, delegate
-                {
-                    var lus = page.Lire();
-                    vu |= lus != null;
-                    return (ajouter = Trouver(lus, Ajouter)) != null;
-                });
-                if (ajouter == null && reste > RedemanderMs) page.Demander();
+                var lus = page.Lire();
+                int t = horloge();
+                if (vu == null && lus != null) vu = t;
+                if ((ajouter = Trouver(lus, Ajouter)) != null) break;
+                if (vu == null ? t - debut >= DemarrageMs : t - vu.Value >= OuvertureMs) return vu == null ? Issue.DiscordAbsent : Issue.PageInconnue;
+                // Un Discord qui démarre oublie parfois la page demandée : on la redemande.
+                if (t - demandee >= RedemanderMs) { demandee = t; page.Demander(); }
+                dormir(Pas);
             }
             if (annule()) return Issue.Annule;
-            if (ajouter == null) return vu ? Issue.PageInconnue : Issue.DiscordAbsent;
 
             Predicate<Ligne> reglee = delegate(Ligne l) { return l.Muette && l.Notre; };
             var prete = Derniere(reglee);
@@ -177,11 +184,10 @@ namespace Chut
 
         bool Attendre(int patienceMs, Func<bool> condition)
         {
-            for (int t = 0; ; t += Pas)
+            for (int debut = horloge(); ; dormir(Pas))
             {
                 if (condition()) return true;
-                if (t >= patienceMs || annule()) return false;
-                dormir(Pas);
+                if (horloge() - debut >= patienceMs || annule()) return false;
             }
         }
 

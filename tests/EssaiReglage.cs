@@ -18,7 +18,7 @@ namespace Chut { static class EssaiReglage {
     var page = new PageDiscord(noms, delegate { if (BoutonDiscord.Fenetres(noms).Count == 0) lancer(options); return true; });
     var s = Stopwatch.StartNew(); long pret = 0;
     try {
-      var issue = new ReglageAuto(page, touche.Nom, delegate { clavier.Envoyer(touche, true); Thread.Sleep(60); clavier.Envoyer(touche, false); fin = ""; }, Thread.Sleep, delegate { return false; }, delegate(PasAuto p) { if (p == PasAuto.Ajoute) pret = s.ElapsedMilliseconds; if (p == PasAuto.Verifie) fin = Lignes(page); }).Faire();
+      var issue = new ReglageAuto(page, touche.Nom, delegate { clavier.Envoyer(touche, true); Thread.Sleep(60); clavier.Envoyer(touche, false); fin = ""; }, Thread.Sleep, delegate { return Environment.TickCount; }, delegate { return false; }, delegate(PasAuto p) { if (p == PasAuto.Ajoute) pret = s.ElapsedMilliseconds; if (p == PasAuto.Verifie) fin = Lignes(page); }).Faire();
       Verifie(nom, issue == attendue, issue + ", " + (s.ElapsedMilliseconds - pret) + " ms une fois la page ouverte"); if (fin != "") Console.WriteLine("           " + fin);
       if (issue == Issue.Regle) { var apres = Lignes(page); Verifie("  la page est fermée, le brouillon de message n'est pas lu", !apres.Contains("brouillon") && !apres.Contains("Ajouter"), ""); }
       foreach (var p in Process.GetProcessesByName("msedge")) Verifie("  la croix de la fenêtre n'a pas été cliquée", p.MainWindowTitle != "CROIX CLIQUEE", "");

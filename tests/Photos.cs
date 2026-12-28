@@ -3,7 +3,7 @@
 
 // Photographie les fenêtres, la pastille, le menu et les icônes, pour contrôler le rendu. Les fenêtres s'ouvrent hors de l'écran.
 using System; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Threading; using System.Windows; using System.Windows.Media; using System.Windows.Media.Imaging; using System.Windows.Threading;
-namespace Chut { class PageMuette : IPageDiscord { public bool Demander() { return true; } public IList<Element> Lire() { return new Element[0]; } public bool Actionner(Element e) { return false; } public bool Fermer() { return false; } }
+namespace Chut { class PageMuette : IPageDiscord { public bool Visible { get { return true; } } public string Resume() { return ""; } public bool Demander() { return true; } public IList<Element> Lire() { return new Element[0]; } public bool Actionner(Element e) { return false; } public bool Fermer() { return false; } }
  static class Photos {
   static string dossier;
   static void Attendre(int ms) { var f = new DispatcherFrame(); var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) }; t.Tick += delegate { t.Stop(); f.Continue = false; }; t.Start(); Dispatcher.PushFrame(f); }

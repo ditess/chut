@@ -31,9 +31,35 @@ namespace Chut
 
         public bool Demander() { return ouvrir(); }
 
+        public bool Visible { get { return BoutonDiscord.Grandes(discord).Count > 0; } }
+
+        public string Resume()
+        {
+            var vues = new List<string>();
+            foreach (var f in BoutonDiscord.Grandes(discord))
+            {
+                int boutons = 0, raccourcis = 0;
+                try
+                {
+                    var infos = new CacheRequest();
+                    infos.Add(AutomationElement.NameProperty);
+                    using (infos.Activate())
+                        foreach (AutomationElement e in AutomationElement.FromHandle(f).FindAll(TreeScope.Descendants, De(ControlType.Button)))
+                        {
+                            boutons++;
+                            string nom = ReglageAuto.Simple(e.Cached.Name);
+                            if (nom.Contains("raccourci") || nom.Contains("keybind")) raccourcis++;
+                        }
+                }
+                catch (Exception e) { if (!BoutonDiscord.Attendue(e)) throw; }
+                vues.Add(BoutonDiscord.Classe(f) + ", " + boutons + " boutons dont " + raccourcis + " de raccourci");
+            }
+            return vues.Count == 0 ? "aucune fenêtre" : string.Join(" ; ", vues.ToArray());
+        }
+
         public IList<Element> Lire()
         {
-            var fenetres = BoutonDiscord.Fenetres(discord);
+            var fenetres = BoutonDiscord.Grandes(discord);
             foreach (var f in fenetres)
             {
                 try

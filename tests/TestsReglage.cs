@@ -13,17 +13,20 @@ namespace Chut
 
         public List<Ligne> Lignes = new List<Ligne>();
         public bool Absent, Anglais, Perimee, SansMenu, Sourd, SansCroix, CroixAbsente;
-        public int OuvreApres = 2, Lectures, Clics, Horloge;
+        public int OuvreApres = 2, Lectures, Clics, Horloge, LectureMs;
         public bool Ouverte;
         Ligne menu, enregistre;
 
         string T(string fr, string en) { return Anglais ? en : fr; }
         public bool Demander() { return !Absent; }
+        public bool Visible { get { return !Absent; } }
+        public string Resume() { return "fausse page"; }
 
         public void Frapper(string touche) { if (enregistre != null && !Sourd) { enregistre.Cle = touche; enregistre = null; } }
 
         public IList<Element> Lire()
         {
+            Horloge += LectureMs;
             if (Absent) return null;
             if (++Lectures >= OuvreApres && OuvreApres > 0 && Lectures == OuvreApres) Ouverte = true;
             var l = new List<Element>();
@@ -71,7 +74,7 @@ namespace Chut
         static FaussePage p; static bool annule; static List<PasAuto> pas;
         static void Verifie(string nom, bool ok) { total++; if (!ok) echecs++; Console.WriteLine((ok ? "  ok     " : "  ECHEC  ") + nom); }
         static FaussePage Neuve() { annule = false; return p = new FaussePage(); }
-        static Issue Faire() { pas = new List<PasAuto>(); return new ReglageAuto(p, "F24", delegate { p.Frapper("F24"); }, delegate(int ms) { p.Horloge += ms; }, delegate { return annule; }, pas.Add).Faire(); }
+        static Issue Faire() { pas = new List<PasAuto>(); return new ReglageAuto(p, "F24", delegate { p.Frapper("F24"); }, delegate(int ms) { p.Horloge += ms; }, delegate { return p.Horloge; }, delegate { return annule; }, pas.Add).Faire(); }
         static bool Bon(int i) { return p.Lignes[i].Action.Contains("muet") || p.Lignes[i].Action == "Push to Mute" ? p.Lignes[i].Cle == "F24" && p.Lignes[i].Active : false; }
 
         static int Main()
@@ -90,6 +93,7 @@ namespace Chut
 
             Neuve().Absent = true; Verifie("Discord pas installé : on le dit", Faire() == Issue.DiscordAbsent);
             Neuve().OuvreApres = 0; Verifie("la page ne s'ouvre pas : on rend la main", Faire() == Issue.PageInconnue && p.Clics == 0); Verifie("en moins d'une minute", p.Horloge <= 60000);
+            Neuve().OuvreApres = 0; p.LectureMs = 2000; Verifie("PC lent, page jamais reconnue : en moins d'une minute aussi", Faire() == Issue.PageInconnue && p.Horloge <= 60000);
             Neuve().Perimee = true; Verifie("page changée par Discord : aucun clic au hasard", Faire() == Issue.PageInconnue && p.Clics == 0);
             Neuve().SansMenu = true; Verifie("l'action est introuvable : la personne finit à l'étape 2", Faire() == Issue.AChoisir);
             Neuve().Sourd = true; Verifie("Discord n'attrape pas la touche : la personne finit à l'étape 3", Faire() == Issue.AEnregistrer);
